@@ -1,0 +1,51 @@
+name: Build Quest APK Exporter
+
+on:
+  push:
+    paths:
+      - 'QuestApkExporter-source.zip.b64'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform and build tools
+        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Unpack source and build debug APK
+        shell: bash
+        run: |
+          base64 --decode "$GITHUB_WORKSPACE/QuestApkExporter-source.zip.b64" > "$RUNNER_TEMP/QuestApkExporter-source.zip"
+          unzip -q "$RUNNER_TEMP/QuestApkExporter-source.zip" -d "$RUNNER_TEMP/appsrc"
+          cd "$RUNNER_TEMP/appsrc/QuestApkExporter"
+          gradle --no-daemon --stacktrace clean assembleDebug
+
+      - name: Publish installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: QuestApkExporter-debug-apk
+          path: ${{ runner.temp }}/appsrc/QuestApkExporter/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
