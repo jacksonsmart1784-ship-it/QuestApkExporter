@@ -55,7 +55,7 @@ public class DashboardActivity extends Activity {
         top.setPadding(0, dp(4), 0, dp(16));
         LinearLayout brand = new LinearLayout(this);
         brand.setOrientation(LinearLayout.VERTICAL);
-        TextView name = text("CARCHIVER", 23, TEXT, true);
+        TextView name = text("COPKARR", 23, TEXT, true);
         name.setLetterSpacing(0.08f);
         brand.addView(name);
         brand.addView(text("DEVICE FILES  /  APK TOOLS  /  AI", 10, MUTED, true));
@@ -116,7 +116,7 @@ public class DashboardActivity extends Activity {
         ai.setPadding(dp(16), dp(15), dp(16), dp(16));
         LinearLayout aiHead = new LinearLayout(this);
         aiHead.setGravity(Gravity.CENTER_VERTICAL);
-        aiHead.addView(text("CARCHIVER AI", 11, ACCENT, true), new LinearLayout.LayoutParams(0, -2, 1));
+        aiHead.addView(text("COPKARR AI", 11, ACCENT, true), new LinearLayout.LayoutParams(0, -2, 1));
         aiHead.addView(text("GEMINI 2.5 FLASH", 9, MUTED, true));
         ai.addView(aiHead);
         TextView aiTitle = text("What can I help you with?", 20, TEXT, true);
@@ -129,7 +129,7 @@ public class DashboardActivity extends Activity {
         prompt.setTextSize(14);
         prompt.setTextColor(TEXT);
         prompt.setHintTextColor(0xFF71868A);
-        prompt.setHint("Ask Carchiver AI…");
+        prompt.setHint("Ask CopKarr AI…");
         prompt.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         prompt.setPadding(dp(13), 0, dp(13), 0);
         prompt.setBackground(shape(0xFF0C151A, dp(11), 0xFF2A4148, dp(1)));
@@ -176,7 +176,7 @@ public class DashboardActivity extends Activity {
         row2.addView(actionTile("Check Updates", "Find the latest build", "UPDATE", () -> UpdateManager.check(this, true)), weighted());
         page.addView(row2);
 
-        TextView footer = text("CARCHIVER  •  BUILT FOR ANDROID", 9, 0xFF62777B, true);
+        TextView footer = text("COPKARR  •  BUILT FOR ANDROID", 9, 0xFF62777B, true);
         footer.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(-1, dp(35));
         flp.topMargin = dp(17);
@@ -193,7 +193,7 @@ public class DashboardActivity extends Activity {
         if (version.equals(prefs.getString("seen_version", ""))) return;
         prefs.edit().putString("seen_version", version).apply();
         new android.app.AlertDialog.Builder(this)
-            .setTitle("⚠ NEW CARCHIVER UPDATE")
+            .setTitle("⚠ NEW COPKARR UPDATE")
             .setMessage("Version " + version + " installed\n\nNEW IN THIS UPDATE\n• Shizuku-first home workspace\n• Redesigned APK exporter and Shizuku setup\n• File Manager removed from home and app navigation\n• Notes & Credits added to home\n• New-version notice appears once per version\n\nOpen Notes & Credits to read the full release notes.")
             .setPositiveButton("VIEW NOTES", (dialog, which) -> startActivity(new Intent(this, NotesCreditsActivity.class)))
             .setNegativeButton("OK", null).show();
@@ -213,7 +213,7 @@ public class DashboardActivity extends Activity {
             else shizukuStatus.setText("●  CONNECTED  ·  PERMISSION NEEDED");
         }
         if (aiStatus != null) {
-            boolean configured = !getSharedPreferences("carchiver_ai", MODE_PRIVATE).getString("key", "").isEmpty();
+            boolean configured = !getSharedPreferences("copkarr_ai", MODE_PRIVATE).getString("key", "").isEmpty();
             aiStatus.setText(configured ? "Gemini API key saved on this device." : "Add a Gemini API key in AI chat to start using the assistant.");
         }
     }
