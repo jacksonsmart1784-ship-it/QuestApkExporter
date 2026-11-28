@@ -33,6 +33,7 @@ public class DashboardActivity extends Activity {
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(BG);
         buildDashboard();
+        showVersionNotice();
     }
 
     @Override protected void onResume() {
@@ -162,7 +163,7 @@ public class DashboardActivity extends Activity {
         row1.addView(actionTile("APK Exporter", "Back up installed apps", "APK", () -> startActivity(new Intent(this, MainActivity.class))), weighted());
         View gap = new View(this);
         row1.addView(gap, new LinearLayout.LayoutParams(dp(10), 1));
-        row1.addView(actionTile("File Manager", "Browse picked folders", "FILES", () -> startActivity(new Intent(this, CarchiverActivity.class))), weighted());
+        row1.addView(actionTile("Notes & Credits", "Release notes and project info", "NOTES", () -> startActivity(new Intent(this, NotesCreditsActivity.class))), weighted());
         page.addView(row1);
 
         LinearLayout row2 = new LinearLayout(this);
@@ -185,7 +186,7 @@ public class DashboardActivity extends Activity {
         refreshStatus();
     }
 
-    private void openAi() {
+\n    private void showVersionNotice() {\n        String version = BuildConfig.VERSION_NAME;\n        android.content.SharedPreferences prefs = getSharedPreferences("release_notice", MODE_PRIVATE);\n        if (version.equals(prefs.getString("seen_version", ""))) return;\n        prefs.edit().putString("seen_version", version).apply();\n        new android.app.AlertDialog.Builder(this)\n            .setTitle("⚠ NEW CARCHIVER UPDATE")\n            .setMessage("Version " + version + " installed\\n\\nNEW IN THIS UPDATE\\n• Shizuku-first home workspace\\n• Redesigned APK exporter and Shizuku setup\\n• File Manager removed from home and app navigation\\n• Notes & Credits added to home\\n• New-version notice appears once per version\\n\\nOpen Notes & Credits to read the full release notes.")\n            .setPositiveButton("VIEW NOTES", (dialog, which) -> startActivity(new Intent(this, NotesCreditsActivity.class)))\n            .setNegativeButton("OK", null).show();\n    }\n\n    private void openAi() {
         String question = prompt.getText().toString().trim();
         Intent intent = new Intent(this, CodingAssistantActivity.class);
         if (!question.isEmpty()) intent.putExtra("initial_prompt", question);

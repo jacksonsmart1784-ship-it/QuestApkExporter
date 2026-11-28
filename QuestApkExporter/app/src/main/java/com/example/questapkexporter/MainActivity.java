@@ -10,6 +10,8 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -21,9 +23,7 @@ import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
-
 import androidx.documentfile.provider.DocumentFile;
-
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
@@ -37,406 +37,71 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
-    private static final int REQUEST_FOLDER = 4101;
-    private static final String PREFS = "export_settings";
-    private static final String PREF_FOLDER = "folder_uri";
-
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
-    private final List<AppEntry> allApps = new ArrayList<>();
-    private final List<AppEntry> visibleApps = new ArrayList<>();
-
+    private static final int REQUEST_FOLDER=4101;
+    private static final String PREFS="export_settings", PREF_FOLDER="folder_uri";
+    private static final int BG=0xFF0B1115, SURFACE=0xFF121D23, ACCENT=0xFF82E6B2, TEXT=0xFFF1F7F4, MUTED=0xFF9BAEB0;
+    private final ExecutorService executor=Executors.newSingleThreadExecutor();
+    private final List<AppEntry> allApps=new ArrayList<>(), visibleApps=new ArrayList<>();
     private ArrayAdapter<AppEntry> adapter;
-    private TextView selectedText;
-    private TextView folderText;
-    private TextView statusText;
-    private Button exportButton;
-    private ProgressBar progressBar;
-    private AppEntry selectedApp;
-    private AppEntry pendingExport;
-    private Uri destinationTree;
+    private TextView selection,destination,status,count;
+    private Button export;
+    private ProgressBar progress;
+    private AppEntry selected,pending;
+    private Uri folder;
     private boolean accessDialogShowing;
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        destinationTree = readSavedFolder();
-        buildUi();
-        refreshFolderLabel();
-        loadApps();
-        UpdateManager.check(this, false);
-        requestAllFilesAccess();
-    }
-
-
-    private void requestAllFilesAccess() {
-        if (android.os.Build.VERSION.SDK_INT < 30 || Environment.isExternalStorageManager()) return;
-        if (accessDialogShowing) return;
-        accessDialogShowing = true;
-        new AlertDialog.Builder(this)
-                .setTitle("Allow access to all files")
-                .setMessage("Carchiver needs All files access to browse and manage files across shared storage. Android will open its permission screen; enable the access switch for Carchiver to continue.")
-                .setCancelable(false)
-                .setNegativeButton("Not now", (d, w) -> accessDialogShowing = false)
-                .setPositiveButton("Grant access", (d, w) -> {
-                    accessDialogShowing = false;
-                    try {
-                        Intent intent = new Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-                                Uri.parse("package:" + getPackageName()));
-                        startActivity(intent);
-                    } catch (Exception e) {
-                        Intent intent = new Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION);
-                        startActivity(intent);
-                    }
-                }).show();
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        if (android.os.Build.VERSION.SDK_INT >= 30 && !Environment.isExternalStorageManager()) {
-            requestAllFilesAccess();
-        }
-    }
-
-    private void buildUi() {
-        int pad = dp(16);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(pad, pad, pad, pad);
-        root.setBackgroundColor(0xFF101010);
-
-        TextView title = new TextView(this);
-        title.setText("CARCHIVER");
-        title.setTextSize(24);
-        title.setTextColor(0xFFFF3030);
-        title.setGravity(Gravity.CENTER_VERTICAL);
-        root.addView(title, new LinearLayout.LayoutParams(-1, dp(44)));
-
-        TextView subtitle = new TextView(this);
-        subtitle.setText("APK EXPORTER  •  FILES  •  UPDATES");
-        subtitle.setTextSize(14);
-        subtitle.setTextColor(0xFFB8B8B8);
-        root.addView(subtitle, new LinearLayout.LayoutParams(-1, dp(34)));
-
-        LinearLayout tools = new LinearLayout(this);
-        tools.setOrientation(LinearLayout.HORIZONTAL);
-        Button fileManager = new Button(this);
-        fileManager.setText("Carchiver");
-        fileManager.setTextColor(0xFFFFFFFF);
-        fileManager.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFFB51F26));
-        fileManager.setOnClickListener(v -> startActivity(new Intent(this, CarchiverActivity.class)));
-        tools.addView(fileManager, new LinearLayout.LayoutParams(0, dp(46), 1f));
-        Button shizuku = new Button(this);
-        shizuku.setText("Shizuku");
-        shizuku.setTextColor(0xFFFFFFFF);
-        shizuku.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFFB51F26));
-        shizuku.setOnClickListener(v -> startActivity(new Intent(this, ShizukuActivity.class)));
-        tools.addView(shizuku, new LinearLayout.LayoutParams(0, dp(46), 1f));
-        Button updates = new Button(this);
-        updates.setText("Updates");
-        updates.setTextColor(0xFFFFFFFF);
-        updates.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFFB51F26));
-        updates.setOnClickListener(v -> UpdateManager.check(this, true));
-        tools.addView(updates, new LinearLayout.LayoutParams(0, dp(46), 1f));
-        root.addView(tools);
-        Button codingAI = new Button(this); codingAI.setText("AI Coding Assistant"); codingAI.setTextColor(0xFFFFFFFF); codingAI.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF8BC34A)); codingAI.setOnClickListener(v -> startActivity(new Intent(this, CodingAssistantActivity.class))); root.addView(codingAI, new LinearLayout.LayoutParams(-1, dp(46)));
-
-        EditText search = new EditText(this);
-        search.setSingleLine(true);
-        search.setHint("Search installed apps");
-        search.setTextColor(0xFFEAEAEA);
-        search.setHintTextColor(0xFF8A8A8A);
-        search.setBackgroundColor(0xFF222222);
-        root.addView(search, new LinearLayout.LayoutParams(-1, dp(52)));
-
-        ListView listView = new ListView(this);
-        adapter = new ArrayAdapter<AppEntry>(this, android.R.layout.simple_list_item_1, visibleApps) {
-            @Override
-            public View getView(int position, View convertView, ViewGroup parent) {
-                TextView row = (TextView) super.getView(position, convertView, parent);
-                AppEntry entry = getItem(position);
-                row.setText(entry.label + "\n" + entry.packageName);
-                row.setTextSize(14);
-                row.setPadding(dp(12), dp(10), dp(12), dp(10));
-                row.setTextColor(entry == selectedApp ? 0xFFFF5A5A : 0xFFE5E5E5);
-                row.setBackgroundColor(entry == selectedApp ? 0xFF3A1717 : 0xFF1B1B1B);
-                return row;
+    @Override protected void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);folder=readSavedFolder();buildUi();loadApps();requestAccess();}
+    private void buildUi(){
+        LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(16),dp(12),dp(16),dp(12));root.setBackgroundColor(BG);
+        LinearLayout header=new LinearLayout(this);header.setGravity(Gravity.CENTER_VERTICAL);
+        TextView back=text("‹",29,ACCENT,true);back.setGravity(Gravity.CENTER);back.setOnClickListener(v->finish());header.addView(back,new LinearLayout.LayoutParams(dp(42),dp(42)));
+        LinearLayout titleBox=new LinearLayout(this);titleBox.setOrientation(LinearLayout.VERTICAL);titleBox.setPadding(dp(5),0,0,0);
+        titleBox.addView(text("APK EXPORTER",20,TEXT,true));titleBox.addView(text("BACKUP INSTALLED APPS",9,MUTED,true));header.addView(titleBox,new LinearLayout.LayoutParams(0,-2,1));
+        TextView tag=text("EXPORT",10,ACCENT,true);tag.setGravity(Gravity.CENTER);tag.setPadding(dp(10),dp(7),dp(10),dp(7));tag.setBackground(shape(SURFACE,dp(9),0xFF294039));header.addView(tag);root.addView(header);
+        LinearLayout intro=card(SURFACE,15);intro.setOrientation(LinearLayout.VERTICAL);intro.setPadding(dp(14),dp(12),dp(14),dp(12));
+        intro.addView(text("Select an app to export its APK files.",14,TEXT,true));
+        intro.addView(text("Exports include base.apk and available split APKs. Choose a destination folder once; it is remembered.",11,MUTED,false));
+        LinearLayout.LayoutParams ilp=new LinearLayout.LayoutParams(-1,-2);ilp.topMargin=dp(10);root.addView(intro,ilp);
+        EditText search=new EditText(this);search.setSingleLine(true);search.setTextColor(TEXT);search.setHintTextColor(0xFF71868A);search.setHint("Search apps or package names");search.setPadding(dp(12),0,dp(12),0);search.setBackground(shape(SURFACE,dp(11),0xFF263B41));LinearLayout.LayoutParams slp=new LinearLayout.LayoutParams(-1,dp(47));slp.topMargin=dp(11);root.addView(search,slp);
+        count=text("Loading installed apps…",10,MUTED,false);LinearLayout.LayoutParams clp=new LinearLayout.LayoutParams(-1,dp(26));clp.topMargin=dp(4);root.addView(count,clp);
+        ListView list=new ListView(this);list.setDivider(new android.graphics.drawable.ColorDrawable(0xFF203037));list.setDividerHeight(dp(1));list.setBackgroundColor(BG);
+        adapter=new ArrayAdapter<AppEntry>(this,android.R.layout.simple_list_item_1,visibleApps){
+            @Override public View getView(int position,View convert,ViewGroup parent){
+                AppEntry app=getItem(position);LinearLayout row=new LinearLayout(MainActivity.this);row.setGravity(Gravity.CENTER_VERTICAL);row.setPadding(dp(10),dp(5),dp(10),dp(5));
+                TextView icon=text("APK",10,ACCENT,true);icon.setGravity(Gravity.CENTER);icon.setBackground(shape(0xFF203D34,dp(9),0));row.addView(icon,new LinearLayout.LayoutParams(dp(42),dp(42)));
+                LinearLayout info=new LinearLayout(MainActivity.this);info.setOrientation(LinearLayout.VERTICAL);info.setPadding(dp(10),0,0,0);TextView name=text(app.label,14,app==selected?ACCENT:TEXT,true);name.setSingleLine(true);name.setEllipsize(android.text.TextUtils.TruncateAt.END);info.addView(name);TextView pkg=text(app.packageName,10,MUTED,false);pkg.setSingleLine(true);pkg.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);info.addView(pkg);row.addView(info,new LinearLayout.LayoutParams(0,-2,1));TextView arrow=text(app==selected?"✓":"›",20,app==selected?ACCENT:MUTED,true);arrow.setGravity(Gravity.CENTER);row.addView(arrow,new LinearLayout.LayoutParams(dp(26),dp(42)));row.setBackgroundColor(app==selected?0xFF1A3029:BG);return row;
             }
         };
-        listView.setAdapter(adapter);
-        listView.setOnItemClickListener((parent, view, position, id) -> {
-            selectedApp = visibleApps.get(position);
-            selectedText.setText("Selected: " + selectedApp.label + "\n" + selectedApp.packageName);
-            exportButton.setEnabled(true);
-            adapter.notifyDataSetChanged();
-        });
-        root.addView(listView, new LinearLayout.LayoutParams(-1, 0, 1f));
-
-        selectedText = new TextView(this);
-        selectedText.setText("Select an app from the list.");
-        selectedText.setTextSize(13);
-        selectedText.setTextColor(0xFFE0E0E0);
-        selectedText.setPadding(0, dp(8), 0, dp(8));
-        root.addView(selectedText);
-
-        folderText = new TextView(this);
-        folderText.setTextSize(12);
-        folderText.setTextColor(0xFFAAAAAA);
-        root.addView(folderText);
-
-        LinearLayout buttons = new LinearLayout(this);
-        buttons.setOrientation(LinearLayout.HORIZONTAL);
-
-        Button chooseFolder = new Button(this);
-        chooseFolder.setText("Choose folder");
-        chooseFolder.setTextColor(0xFFFFFFFF);
-        chooseFolder.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFFB51F26));
-        chooseFolder.setOnClickListener(v -> chooseFolder());
-        buttons.addView(chooseFolder, new LinearLayout.LayoutParams(0, dp(52), 1f));
-
-        exportButton = new Button(this);
-        exportButton.setText("Export APK");
-        exportButton.setTextColor(0xFFFFFFFF);
-        exportButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFFB51F26));
-        exportButton.setEnabled(false);
-        exportButton.setOnClickListener(v -> beginExport());
-        buttons.addView(exportButton, new LinearLayout.LayoutParams(0, dp(52), 1f));
-        root.addView(buttons);
-
-        progressBar = new ProgressBar(this);
-        progressBar.setVisibility(View.GONE);
-        root.addView(progressBar, new LinearLayout.LayoutParams(-1, dp(6)));
-
-        statusText = new TextView(this);
-        statusText.setText("Loading installed apps...");
-        statusText.setTextSize(12);
-        statusText.setTextColor(0xFFB8B8B8);
-        root.addView(statusText, new LinearLayout.LayoutParams(-1, dp(38)));
-
+        list.setAdapter(adapter);list.setOnItemClickListener((p,v,pos,id)->{selected=visibleApps.get(pos);selection.setText("Selected  ·  "+selected.label);export.setEnabled(true);adapter.notifyDataSetChanged();});
+        root.addView(list,new LinearLayout.LayoutParams(-1,0,1));
+        LinearLayout bottom=card(0xFF17262D,15);bottom.setOrientation(LinearLayout.VERTICAL);bottom.setPadding(dp(12),dp(10),dp(12),dp(11));
+        selection=text("No app selected",12,TEXT,true);bottom.addView(selection);
+        destination=text(folder==null?"Destination not selected":"Destination folder saved",10,MUTED,false);LinearLayout.LayoutParams dl=new LinearLayout.LayoutParams(-1,-2);dl.topMargin=dp(4);bottom.addView(destination,dl);
+        LinearLayout actions=new LinearLayout(this);Button choose=button("DESTINATION",false);choose.setOnClickListener(v->chooseFolder());actions.addView(choose,new LinearLayout.LayoutParams(0,dp(47),1));
+        export=button("EXPORT APK",true);export.setEnabled(false);export.setOnClickListener(v->beginExport());LinearLayout.LayoutParams el=new LinearLayout.LayoutParams(0,dp(47),1);el.leftMargin=dp(8);actions.addView(export,el);
+        LinearLayout.LayoutParams al=new LinearLayout.LayoutParams(-1,-2);al.topMargin=dp(9);bottom.addView(actions,al);
+        progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);progress.setVisibility(View.GONE);LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(-1,dp(4));pp.topMargin=dp(8);bottom.addView(progress,pp);
+        status=text("Choose an app, then export.",10,MUTED,false);LinearLayout.LayoutParams st=new LinearLayout.LayoutParams(-1,-2);st.topMargin=dp(7);bottom.addView(status,st);
+        LinearLayout.LayoutParams bl=new LinearLayout.LayoutParams(-1,-2);bl.topMargin=dp(9);root.addView(bottom,bl);
+        search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int start,int c,int a){}public void onTextChanged(CharSequence s,int start,int before,int count){filter(s.toString());}public void afterTextChanged(Editable e){}});
         setContentView(root);
-
-        search.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
-                filterApps(s.toString());
-            }
-            @Override public void afterTextChanged(Editable s) { }
-        });
     }
-
-    private void loadApps() {
-        statusText.setText("Reading installed apps...");
-        executor.execute(() -> {
-            List<AppEntry> found = new ArrayList<>();
-            PackageManager pm = getPackageManager();
-            try {
-                List<ApplicationInfo> installed = pm.getInstalledApplications(PackageManager.GET_META_DATA);
-                for (ApplicationInfo info : installed) {
-                    if (getPackageName().equals(info.packageName)) continue;
-                    if (pm.getLaunchIntentForPackage(info.packageName) == null) continue;
-
-                    CharSequence label;
-                    try {
-                        label = pm.getApplicationLabel(info);
-                    } catch (RuntimeException ex) {
-                        label = info.packageName;
-                    }
-                    found.add(new AppEntry(String.valueOf(label), info.packageName, info));
-                }
-                Collections.sort(found, Comparator.comparing(a -> a.label.toLowerCase(Locale.ROOT)));
-            } catch (SecurityException ex) {
-                runOnUiThread(() -> statusText.setText("Android blocked access to the installed-app list."));
-                return;
-            }
-
-            runOnUiThread(() -> {
-                allApps.clear();
-                allApps.addAll(found);
-                filterApps("");
-                statusText.setText(found.size() + " launchable apps found.");
-            });
-        });
-    }
-
-    private void filterApps(String query) {
-        String q = query.trim().toLowerCase(Locale.ROOT);
-        visibleApps.clear();
-        for (AppEntry app : allApps) {
-            if (q.isEmpty()
-                    || app.label.toLowerCase(Locale.ROOT).contains(q)
-                    || app.packageName.toLowerCase(Locale.ROOT).contains(q)) {
-                visibleApps.add(app);
-            }
-        }
-        if (adapter != null) adapter.notifyDataSetChanged();
-    }
-
-    private void beginExport() {
-        if (selectedApp == null) {
-            Toast.makeText(this, "Select an app first.", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        if (destinationTree == null) {
-            pendingExport = selectedApp;
-            chooseFolder();
-        } else {
-            confirmExport(selectedApp);
-        }
-    }
-
-    private void confirmExport(AppEntry app) {
-        new AlertDialog.Builder(this)
-                .setTitle("Export " + app.label + "?")
-                .setMessage("Copy the base APK and any split APK files into a folder named "
-                        + safeName(app.label) + "?")
-                .setNegativeButton("Cancel", null)
-                .setPositiveButton("Export", (dialog, which) -> exportApp(app))
-                .show();
-    }
-
-    private void chooseFolder() {
-        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
-        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
-                | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-        startActivityForResult(intent, REQUEST_FOLDER);
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode != REQUEST_FOLDER || resultCode != RESULT_OK
-                || data == null || data.getData() == null) return;
-
-        destinationTree = data.getData();
-        int flags = data.getFlags()
-                & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-        try {
-            getContentResolver().takePersistableUriPermission(destinationTree, flags);
-        } catch (SecurityException ignored) {
-            // Some document providers do not offer persistable permissions.
-        }
-        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
-                .putString(PREF_FOLDER, destinationTree.toString()).apply();
-        refreshFolderLabel();
-
-        if (pendingExport != null) {
-            AppEntry app = pendingExport;
-            pendingExport = null;
-            confirmExport(app);
-        }
-    }
-
-    private Uri readSavedFolder() {
-        String value = getSharedPreferences(PREFS, MODE_PRIVATE).getString(PREF_FOLDER, null);
-        return value == null ? null : Uri.parse(value);
-    }
-
-    private void refreshFolderLabel() {
-        folderText.setText(destinationTree == null
-                ? "Export destination: not selected"
-                : "Export destination: folder selected");
-    }
-
-    private void exportApp(AppEntry app) {
-        exportButton.setEnabled(false);
-        progressBar.setVisibility(View.VISIBLE);
-        statusText.setText("Exporting " + app.label + "...");
-        executor.execute(() -> {
-            String message;
-            try {
-                DocumentFile root = DocumentFile.fromTreeUri(this, destinationTree);
-                if (root == null || !root.canWrite()) {
-                    throw new IllegalStateException("The selected folder is not writable. Choose it again.");
-                }
-
-                String folderName = safeName(app.label);
-                DocumentFile appFolder = root.findFile(folderName);
-                if (appFolder != null && !appFolder.isDirectory()) {
-                    appFolder.delete();
-                    appFolder = null;
-                }
-                if (appFolder == null) appFolder = root.createDirectory(folderName);
-                if (appFolder == null) throw new IllegalStateException("Could not create the app folder.");
-
-                int count = copyApk(new File(app.info.sourceDir), appFolder, "base.apk");
-                String[] splits = app.info.splitSourceDirs;
-                if (splits != null) {
-                    for (int i = 0; i < splits.length; i++) {
-                        String name = String.format(Locale.ROOT, "split_%02d.apk", i + 1);
-                        count += copyApk(new File(splits[i]), appFolder, name);
-                    }
-                }
-                message = "Export complete: " + count + " APK file(s) saved in " + folderName + ".";
-            } catch (Exception ex) {
-                String detail = ex.getMessage() == null ? ex.getClass().getSimpleName() : ex.getMessage();
-                message = "Export failed: " + detail;
-            }
-
-            String result = message;
-            runOnUiThread(() -> {
-                progressBar.setVisibility(View.GONE);
-                exportButton.setEnabled(selectedApp != null);
-                statusText.setText(result);
-                Toast.makeText(this, result, Toast.LENGTH_LONG).show();
-            });
-        });
-    }
-
-    private int copyApk(File source, DocumentFile destinationFolder, String outputName) throws Exception {
-        if (!source.isFile() || !source.canRead()) {
-            throw new IllegalStateException("Android did not allow reading " + source.getName());
-        }
-
-        DocumentFile old = destinationFolder.findFile(outputName);
-        if (old != null) old.delete();
-        DocumentFile target = destinationFolder.createFile(
-                "application/vnd.android.package-archive", outputName);
-        if (target == null) throw new IllegalStateException("Could not create " + outputName);
-
-        try (InputStream input = new FileInputStream(source);
-             OutputStream output = getContentResolver().openOutputStream(target.getUri(), "w")) {
-            if (output == null) throw new IllegalStateException("Could not open the destination file.");
-            byte[] buffer = new byte[64 * 1024];
-            int read;
-            while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
-            output.flush();
-        } catch (Exception ex) {
-            target.delete();
-            throw ex;
-        }
-        return 1;
-    }
-
-    private String safeName(String value) {
-        String cleaned = value.replaceAll("[^A-Za-z0-9._ -]", "_").trim();
-        return cleaned.isEmpty() ? "ExportedApp" : cleaned;
-    }
-
-    private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        executor.shutdown();
-    }
-
-    private static class AppEntry {
-        final String label;
-        final String packageName;
-        final ApplicationInfo info;
-
-        AppEntry(String label, String packageName, ApplicationInfo info) {
-            this.label = label;
-            this.packageName = packageName;
-            this.info = info;
-        }
-
-        @Override
-        public String toString() {
-            return label + " (" + packageName + ")";
-        }
-    }
+    private void loadApps(){executor.execute(()->{List<AppEntry> found=new ArrayList<>();PackageManager pm=getPackageManager();try{for(ApplicationInfo info:pm.getInstalledApplications(PackageManager.GET_META_DATA)){if(getPackageName().equals(info.packageName)||pm.getLaunchIntentForPackage(info.packageName)==null)continue;String label;try{label=String.valueOf(pm.getApplicationLabel(info));}catch(Exception e){label=info.packageName;}found.add(new AppEntry(label,info.packageName,info));}Collections.sort(found,Comparator.comparing(a->a.label.toLowerCase(Locale.ROOT)));}catch(SecurityException e){runOnUiThread(()->status.setText("Android blocked installed-app access."));return;}runOnUiThread(()->{allApps.clear();allApps.addAll(found);filter("");count.setText(found.size()+" apps available  ·  Select one to export");});});}
+    private void filter(String query){String q=query.trim().toLowerCase(Locale.ROOT);visibleApps.clear();for(AppEntry a:allApps)if(q.isEmpty()||a.label.toLowerCase(Locale.ROOT).contains(q)||a.packageName.toLowerCase(Locale.ROOT).contains(q))visibleApps.add(a);if(adapter!=null)adapter.notifyDataSetChanged();if(count!=null)count.setText(visibleApps.size()+" matching apps");}
+    private void beginExport(){if(selected==null){toast("Select an app first");return;}if(folder==null){pending=selected;chooseFolder();}else confirm(selected);}
+    private void confirm(AppEntry app){new AlertDialog.Builder(this).setTitle("Export "+app.label+"?").setMessage("Save base APK and split APKs in a folder named "+safeName(app.label)+".").setNegativeButton("Cancel",null).setPositiveButton("Export", (d,w)->exportApp(app)).show();}
+    private void chooseFolder(){Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);startActivityForResult(i,REQUEST_FOLDER);}
+    @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request!=REQUEST_FOLDER||result!=RESULT_OK||data==null||data.getData()==null)return;folder=data.getData();int flags=data.getFlags()&(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);try{getContentResolver().takePersistableUriPermission(folder,flags);}catch(SecurityException ignored){}getSharedPreferences(PREFS,MODE_PRIVATE).edit().putString(PREF_FOLDER,folder.toString()).apply();destination.setText("Destination folder saved");if(pending!=null){AppEntry app=pending;pending=null;confirm(app);}}
+    private Uri readSavedFolder(){String value=getSharedPreferences(PREFS,MODE_PRIVATE).getString(PREF_FOLDER,null);return value==null?null:Uri.parse(value);}
+    private void requestAccess(){if(android.os.Build.VERSION.SDK_INT<30||Environment.isExternalStorageManager()||accessDialogShowing)return;accessDialogShowing=true;new AlertDialog.Builder(this).setTitle("App list access").setMessage("Android requires special access to list installed applications. Enable it if prompted.").setNegativeButton("Later",(d,w)->accessDialogShowing=false).setPositiveButton("Settings",(d,w)->{accessDialogShowing=false;try{startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,Uri.parse("package:"+getPackageName())));}catch(Exception e){startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));}}).show();}
+    private void exportApp(AppEntry app){export.setEnabled(false);progress.setVisibility(View.VISIBLE);status.setText("Exporting "+app.label+"…");executor.execute(()->{String result;try{DocumentFile root=DocumentFile.fromTreeUri(this,folder);if(root==null||!root.canWrite())throw new IllegalStateException("Destination is not writable; select it again.");String name=safeName(app.label);DocumentFile appDir=root.findFile(name);if(appDir!=null&&!appDir.isDirectory()){appDir.delete();appDir=null;}if(appDir==null)appDir=root.createDirectory(name);if(appDir==null)throw new IllegalStateException("Unable to create destination folder");int total=copy(new File(app.info.sourceDir),appDir,"base.apk");String[] splits=app.info.splitSourceDirs;if(splits!=null)for(int n=0;n<splits.length;n++)total+=copy(new File(splits[n]),appDir,String.format(Locale.ROOT,"split_%02d.apk",n+1));result="Export completed · "+total+" APK file(s) · "+name;}catch(Exception e){result="Export failed: "+(e.getMessage()==null?e.getClass().getSimpleName():e.getMessage());}String msg=result;runOnUiThread(()->{progress.setVisibility(View.GONE);export.setEnabled(selected!=null);status.setText(msg);Toast.makeText(this,msg,Toast.LENGTH_LONG).show();});});}
+    private int copy(File src,DocumentFile dst,String name)throws Exception{if(!src.isFile()||!src.canRead())throw new IllegalStateException("Cannot read "+src.getName());DocumentFile old=dst.findFile(name);if(old!=null)old.delete();DocumentFile target=dst.createFile("application/vnd.android.package-archive",name);if(target==null)throw new IllegalStateException("Could not create "+name);try(InputStream in=new FileInputStream(src);OutputStream out=getContentResolver().openOutputStream(target.getUri(),"w")){if(out==null)throw new IllegalStateException("Cannot open destination");byte[] buf=new byte[65536];int n;while((n=in.read(buf))!=-1)out.write(buf,0,n);out.flush();}catch(Exception e){target.delete();throw e;}return 1;}
+    private String safeName(String s){String v=s.replaceAll("[^A-Za-z0-9._ -]","_").trim();return v.isEmpty()?"AppExport":v;}
+    private LinearLayout card(int c,int r){LinearLayout l=new LinearLayout(this);l.setBackground(shape(c,dp(r),0xFF26383E));return l;}
+    private GradientDrawable shape(int c,int r,int stroke){GradientDrawable d=new GradientDrawable();d.setColor(c);d.setCornerRadius(dp(r));if(stroke!=0)d.setStroke(dp(1),stroke);return d;}
+    private Button button(String s,boolean primary){Button b=new Button(this);b.setText(s);b.setTextSize(11);b.setAllCaps(false);b.setTypeface(null,Typeface.BOLD);b.setTextColor(primary?0xFF092018:TEXT);b.setBackground(shape(primary?ACCENT:SURFACE,dp(11),primary?0:0xFF294039));return b;}
+    private TextView text(String s,int size,int c,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(c);if(bold)t.setTypeface(null,Typeface.BOLD);return t;}
+    private int dp(int x){return Math.round(x*getResources().getDisplayMetrics().density);}private void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
+    @Override protected void onDestroy(){executor.shutdown();super.onDestroy();}
+    private static class AppEntry{final String label,packageName;final ApplicationInfo info;AppEntry(String l,String p,ApplicationInfo i){label=l;packageName=p;info=i;}}
 }

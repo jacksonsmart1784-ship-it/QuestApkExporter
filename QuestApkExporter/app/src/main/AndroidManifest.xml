@@ -12,9 +12,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".CarchiverActivity" android:exported="false" />
         <activity android:name=".CodingAssistantActivity" android:exported="false" />
-        <activity android:name=".FileManagerActivity" android:exported="false" />
+        <activity android:name=".NotesCreditsActivity" android:exported="false" />
         <activity android:name=".ShizukuActivity" android:exported="false" />
         <activity android:name=".ShizukuFileActivity" android:exported="false" />
         <activity android:name=".MainActivity" android:configChanges="orientation|screenSize|keyboardHidden" android:exported="false" />
