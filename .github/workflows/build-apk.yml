@@ -36,17 +36,33 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Build debug APK
+      - name: Prepare persistent release signing key
+        env:
+          CARCHIVER_KEYSTORE_BASE64: ${{ secrets.CARCHIVER_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$CARCHIVER_KEYSTORE_BASE64" ]; then
+            echo "::error::Missing GitHub Actions secret CARCHIVER_KEYSTORE_BASE64. Configure the four Carchiver signing secrets before building."
+            exit 1
+          fi
+          mkdir -p QuestApkExporter/app
+          echo "$CARCHIVER_KEYSTORE_BASE64" | base64 --decode > QuestApkExporter/app/carchiver-release.jks
+          chmod 600 QuestApkExporter/app/carchiver-release.jks
+
+      - name: Build signed release APK
         working-directory: QuestApkExporter
         env:
           BUILD_NUMBER: ${{ github.run_number }}
-        run: gradle --no-daemon --stacktrace clean assembleDebug
+          CARCHIVER_KEYSTORE_FILE: app/carchiver-release.jks
+          CARCHIVER_KEYSTORE_PASSWORD: ${{ secrets.CARCHIVER_KEYSTORE_PASSWORD }}
+          CARCHIVER_KEY_ALIAS: ${{ secrets.CARCHIVER_KEY_ALIAS }}
+          CARCHIVER_KEY_PASSWORD: ${{ secrets.CARCHIVER_KEY_PASSWORD }}
+        run: gradle --no-daemon --stacktrace clean assembleRelease
 
       - name: Publish installable APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Carchiver-debug-apk
-          path: QuestApkExporter/app/build/outputs/apk/debug/app-debug.apk
+          name: Carchiver-release-apk
+          path: QuestApkExporter/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14
 
@@ -56,4 +72,4 @@ jobs:
           BUILD_NUMBER: ${{ github.run_number }}
         run: |
           TAG="v1.2.${BUILD_NUMBER}"
-          gh release create "$TAG" QuestApkExporter/app/build/outputs/apk/debug/app-debug.apk --title "Carchiver $TAG" --notes "Automated Carchiver APK build." --latest
+          gh release create "$TAG" QuestApkExporter/app/build/outputs/apk/release/app-release.apk --title "Carchiver $TAG" --notes "Automated signed Carchiver APK build." --latest
