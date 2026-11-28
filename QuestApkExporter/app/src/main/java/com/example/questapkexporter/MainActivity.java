@@ -7,6 +7,7 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Environment;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Gravity;
@@ -53,6 +54,7 @@ public class MainActivity extends Activity {
     private AppEntry selectedApp;
     private AppEntry pendingExport;
     private Uri destinationTree;
+    private boolean accessDialogShowing;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -62,6 +64,38 @@ public class MainActivity extends Activity {
         refreshFolderLabel();
         loadApps();
         UpdateManager.check(this, false);
+        requestAllFilesAccess();
+    }
+
+
+    private void requestAllFilesAccess() {
+        if (android.os.Build.VERSION.SDK_INT < 30 || Environment.isExternalStorageManager()) return;
+        if (accessDialogShowing) return;
+        accessDialogShowing = true;
+        new AlertDialog.Builder(this)
+                .setTitle("Allow access to all files")
+                .setMessage("Carchiver needs All files access to browse and manage files across shared storage. Android will open its permission screen; enable the access switch for Carchiver to continue.")
+                .setCancelable(false)
+                .setNegativeButton("Not now", (d, w) -> accessDialogShowing = false)
+                .setPositiveButton("Grant access", (d, w) -> {
+                    accessDialogShowing = false;
+                    try {
+                        Intent intent = new Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                                Uri.parse("package:" + getPackageName()));
+                        startActivity(intent);
+                    } catch (Exception e) {
+                        Intent intent = new Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION);
+                        startActivity(intent);
+                    }
+                }).show();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (android.os.Build.VERSION.SDK_INT >= 30 && !Environment.isExternalStorageManager()) {
+            requestAllFilesAccess();
+        }
     }
 
     private void buildUi() {
