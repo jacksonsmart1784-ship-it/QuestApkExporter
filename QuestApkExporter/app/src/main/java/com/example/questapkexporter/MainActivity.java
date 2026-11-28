@@ -71,14 +71,14 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(0xFF101010);
 
         TextView title = new TextView(this);
-        title.setText("QUEST FILES");
+        title.setText("CARCHIVER");
         title.setTextSize(24);
         title.setTextColor(0xFFFF3030);
         title.setGravity(Gravity.CENTER_VERTICAL);
         root.addView(title, new LinearLayout.LayoutParams(-1, dp(44)));
 
         TextView subtitle = new TextView(this);
-        subtitle.setText("APK EXPORTER  •  FILE MANAGER  •  SHIZUKU");
+        subtitle.setText("APK EXPORTER  •  FILES  •  SHIZUKU");
         subtitle.setTextSize(14);
         subtitle.setTextColor(0xFFB8B8B8);
         root.addView(subtitle, new LinearLayout.LayoutParams(-1, dp(34)));
@@ -86,10 +86,10 @@ public class MainActivity extends Activity {
         LinearLayout tools = new LinearLayout(this);
         tools.setOrientation(LinearLayout.HORIZONTAL);
         Button fileManager = new Button(this);
-        fileManager.setText("File Manager");
+        fileManager.setText("Carchiver");
         fileManager.setTextColor(0xFFFFFFFF);
         fileManager.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFFB51F26));
-        fileManager.setOnClickListener(v -> startActivity(new Intent(this, FileManagerActivity.class)));
+        fileManager.setOnClickListener(v -> startActivity(new Intent(this, CarchiverActivity.class)));
         tools.addView(fileManager, new LinearLayout.LayoutParams(0, dp(46), 1f));
         Button shizuku = new Button(this);
         shizuku.setText("Shizuku");
