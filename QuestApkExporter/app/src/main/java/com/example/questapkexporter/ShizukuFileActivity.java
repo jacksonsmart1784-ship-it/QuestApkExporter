@@ -67,7 +67,7 @@ public class ShizukuFileActivity extends Activity {
         LinearLayout headings = new LinearLayout(this);
         headings.setOrientation(LinearLayout.VERTICAL);
         headings.setPadding(dp(6), 0, 0, 0);
-        headings.addView(text("SHIZUKU FILES", 19, TEXT, true));
+        headings.addView(text("FILES", 19, TEXT, true));
         headings.addView(text("DEVICE STORAGE WORKSPACE", 9, MUTED, true));
         top.addView(headings, new LinearLayout.LayoutParams(0, -2, 1));
         TextView home = text("HOME", 10, ACCENT, true);
