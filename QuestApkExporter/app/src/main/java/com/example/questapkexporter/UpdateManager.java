@@ -34,7 +34,7 @@ public final class UpdateManager {
                 connection.setConnectTimeout(10000);
                 connection.setReadTimeout(15000);
                 connection.setRequestProperty("Accept", "application/vnd.github+json");
-                connection.setRequestProperty("User-Agent", "Carchiver-Updater");
+                connection.setRequestProperty("User-Agent", "CopKarr-Updater");
                 int response = connection.getResponseCode();
                 if (response != HttpURLConnection.HTTP_OK) throw new Exception("GitHub returned HTTP " + response);
                 StringBuilder json = new StringBuilder();
@@ -64,7 +64,7 @@ public final class UpdateManager {
                 final String downloadUrl = apkUrl;
                 activity.runOnUiThread(() -> {
                     if (downloadUrl == null) {
-                        if (showNoUpdate) new AlertDialog.Builder(activity).setTitle("Carchiver updates")
+                        if (showNoUpdate) new AlertDialog.Builder(activity).setTitle("CopKarr updates")
                                 .setMessage("Release " + tag + " does not contain an APK file.")
                                 .setPositiveButton("OK", null).show();
                         return;
@@ -76,7 +76,7 @@ public final class UpdateManager {
                                 .setPositiveButton("Update", (dialog, which) -> downloadAndInstall(activity, downloadUrl))
                                 .show();
                     } else if (showNoUpdate) {
-                        new AlertDialog.Builder(activity).setTitle("Carchiver is up to date")
+                        new AlertDialog.Builder(activity).setTitle("CopKarr is up to date")
                                 .setMessage("Installed version: " + BuildConfig.VERSION_NAME + "\nLatest release: " + tag)
                                 .setPositiveButton("OK", null).show();
                     }
@@ -110,20 +110,20 @@ public final class UpdateManager {
 
     private static void downloadAndInstall(Activity activity, String downloadUrl) {
         ProgressDialog progress = new ProgressDialog(activity);
-        progress.setTitle("Carchiver updater");
+        progress.setTitle("CopKarr updater");
         progress.setMessage("Downloading update…");
         progress.setIndeterminate(true);
         progress.setCancelable(false);
         progress.show();
 
         worker.execute(() -> {
-            File apk = new File(activity.getCacheDir(), "carchiver-update.apk");
+            File apk = new File(activity.getCacheDir(), "copkarr-update.apk");
             HttpURLConnection connection = null;
             try {
                 connection = (HttpURLConnection) new URL(downloadUrl).openConnection();
                 connection.setConnectTimeout(15000);
                 connection.setReadTimeout(45000);
-                connection.setRequestProperty("User-Agent", "Carchiver-Updater");
+                connection.setRequestProperty("User-Agent", "CopKarr-Updater");
                 connection.setInstanceFollowRedirects(true);
                 int response = connection.getResponseCode();
                 if (response != HttpURLConnection.HTTP_OK) throw new Exception("APK download returned HTTP " + response);
