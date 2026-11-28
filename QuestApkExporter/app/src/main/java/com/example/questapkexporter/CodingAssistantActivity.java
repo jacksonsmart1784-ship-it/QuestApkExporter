@@ -29,7 +29,7 @@ public class CodingAssistantActivity extends Activity {
     private TextView status;
     private String apiKey;
     private String chatTitle="New chat";
-    @Override public void onCreate(Bundle b){super.onCreate(b);apiKey=getSharedPreferences(PREF,MODE_PRIVATE).getString("key","");build();if(apiKey.isEmpty())keyDialog();}
+    @Override public void onCreate(Bundle b){super.onCreate(b);apiKey=getSharedPreferences(PREF,MODE_PRIVATE).getString("key","");build();String initial=getIntent().getStringExtra("initial_prompt");if(initial!=null&&!initial.trim().isEmpty())input.setText(initial.trim());if(apiKey.isEmpty())keyDialog();}
     private void build(){
         LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(dp(10),dp(8),dp(10),dp(8));root.setBackgroundColor(0xFF151719);
         TextView title=new TextView(this);title.setText("CARCHIVER AI • GEMINI CODING ASSISTANT");title.setTextColor(0xFF8BC34A);title.setTextSize(18);title.setGravity(Gravity.CENTER_VERTICAL);root.addView(title,new LinearLayout.LayoutParams(-1,dp(48)));
