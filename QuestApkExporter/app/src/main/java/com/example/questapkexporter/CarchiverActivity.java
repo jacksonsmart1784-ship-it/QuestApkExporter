@@ -46,7 +46,7 @@ public class CarchiverActivity extends Activity {
         TextView logo=label("C",24,0xFFB6A0FF,true); logo.setGravity(Gravity.CENTER); logo.setBackgroundColor(0xFF51427D); header.addView(logo,new LinearLayout.LayoutParams(dp(42),dp(42)));
         LinearLayout heading=new LinearLayout(this); heading.setOrientation(1); heading.setPadding(dp(10),0,0,0);
         heading.addView(label("CARCHIVER",19,0xFFF0F0F5,true)); heading.addView(label("File manager • Quest",11,0xFF9DA2AE,false));
-        header.addView(heading,new LinearLayout.LayoutParams(0,dp(48),1)); addButton(header,"⋮",()->moreMenu());
+        header.addView(heading,new LinearLayout.LayoutParams(0,dp(48),1)); Button overflow=btn("⋮"); overflow.setOnClickListener(v->moreMenu()); header.addView(overflow,new LinearLayout.LayoutParams(dp(48),dp(44)));
         page.addView(header,new LinearLayout.LayoutParams(-1,dp(54)));
         LinearLayout pathBar=new LinearLayout(this); pathBar.setGravity(Gravity.CENTER_VERTICAL); pathBar.setPadding(dp(8),dp(2),dp(8),dp(2)); pathBar.setBackgroundColor(0xFF242730);
         upButton=addButton(pathBar,"↑",()->goUp());
