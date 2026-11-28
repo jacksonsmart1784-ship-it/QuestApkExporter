@@ -60,7 +60,7 @@ public class MainActivity extends Activity {
         destinationTree = readSavedFolder();
         buildUi();
         refreshFolderLabel();
-        loadApps();
+        loadApps();\n        UpdateManager.check(this, false);
     }
 
     private void buildUi() {
@@ -78,7 +78,7 @@ public class MainActivity extends Activity {
         root.addView(title, new LinearLayout.LayoutParams(-1, dp(44)));
 
         TextView subtitle = new TextView(this);
-        subtitle.setText("APK EXPORTER  •  FILES  •  SHIZUKU");
+        subtitle.setText("APK EXPORTER  •  FILES  •  UPDATES");
         subtitle.setTextSize(14);
         subtitle.setTextColor(0xFFB8B8B8);
         root.addView(subtitle, new LinearLayout.LayoutParams(-1, dp(34)));
@@ -97,6 +97,12 @@ public class MainActivity extends Activity {
         shizuku.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFFB51F26));
         shizuku.setOnClickListener(v -> startActivity(new Intent(this, ShizukuActivity.class)));
         tools.addView(shizuku, new LinearLayout.LayoutParams(0, dp(46), 1f));
+        Button updates = new Button(this);
+        updates.setText("Updates");
+        updates.setTextColor(0xFFFFFFFF);
+        updates.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFFB51F26));
+        updates.setOnClickListener(v -> UpdateManager.check(this, true));
+        tools.addView(updates, new LinearLayout.LayoutParams(0, dp(46), 1f));
         root.addView(tools);
 
         EditText search = new EditText(this);
