@@ -104,7 +104,7 @@ public class MainActivity extends Activity {
         updates.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFFB51F26));
         updates.setOnClickListener(v -> UpdateManager.check(this, true));
         tools.addView(updates, new LinearLayout.LayoutParams(0, dp(46), 1f));
-        root.addView(tools);
+        root.addView(tools);\n        Button codingAI = new Button(this); codingAI.setText("AI Coding Assistant"); codingAI.setTextColor(0xFFFFFFFF); codingAI.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF8BC34A)); codingAI.setOnClickListener(v -> startActivity(new Intent(this, CodingAssistantActivity.class))); root.addView(codingAI, new LinearLayout.LayoutParams(-1, dp(46)));
 
         EditText search = new EditText(this);
         search.setSingleLine(true);
