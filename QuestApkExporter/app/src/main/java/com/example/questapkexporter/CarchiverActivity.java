@@ -42,7 +42,7 @@ public class CarchiverActivity extends Activity {
     @Override public void onCreate(Bundle b){super.onCreate(b);
         String saved=getSharedPreferences(PREFS,MODE_PRIVATE).getString(KEY_TREE,null);
         if(saved!=null){tree=DocumentFile.fromTreeUri(this,Uri.parse(saved));folder=tree;}else{tree=DocumentFile.fromFile(getFilesDir());folder=tree;}
-        loadTheme(); buildUi(); reload();
+        loadTheme(); buildUi(); reload(); showStartupShizuku();
     }
     private void loadTheme(){ String preset=getSharedPreferences(PREFS,MODE_PRIVATE).getString("theme","ALIEN NEON"); themeName=preset; switch(preset){ case "ZARCHIVER GREEN":accent=0xFF8BC34A;bg=0xFF17191B;panel=0xFF242729;rowBg=0xFF1D2022;textMain=0xFFF1F3F4;textMuted=0xFF9EA5A8;glow=0xFFB2D879;break; case "CYBERPUNK":accent=0xFFFF4FD8;bg=0xFF100713;panel=0xFF24102A;rowBg=0xFF170C1D;textMain=0xFFFFE8FA;textMuted=0xFFB58AAE;glow=0xFF40E0FF;break; case "PLASMA":accent=0xFFFF8A3D;bg=0xFF100B08;panel=0xFF26170D;rowBg=0xFF191008;textMain=0xFFFFF0E2;textMuted=0xFFB99B7C;glow=0xFFFFD166;break; case "ARCTIC":accent=0xFF63BFFF;bg=0xFF07111A;panel=0xFF102334;rowBg=0xFF0A1926;textMain=0xFFE7F7FF;textMuted=0xFF81A7BE;glow=0xFF9D7BFF;break; case "CUSTOM":accent=getSharedPreferences(PREFS,MODE_PRIVATE).getInt("custom_accent",0xFF8BC34A);bg=0xFF17191B;panel=0xFF242729;rowBg=0xFF1D2022;textMain=0xFFF1F3F4;textMuted=0xFF9EA5A8;glow=0xFFB2D879;break; default:accent=0xFF8BC34A;bg=0xFF17191B;panel=0xFF242729;rowBg=0xFF1D2022;textMain=0xFFF1F3F4;textMuted=0xFF9EA5A8;glow=0xFFB2D879;break; }}
     private void buildUi(){
@@ -56,7 +56,7 @@ public class CarchiverActivity extends Activity {
         LinearLayout pathBar=new LinearLayout(this); pathBar.setGravity(Gravity.CENTER_VERTICAL); pathBar.setPadding(dp(8),dp(4),dp(8),dp(4)); pathBar.setBackgroundColor(panel); pathBar.setBackgroundTintList(null);
         upButton=addButton(pathBar,"‹",()->goUp()); location=label("Internal storage",14,textMain,true);location.setSingleLine(true);pathBar.addView(location,new LinearLayout.LayoutParams(0,dp(40),1));addButton(pathBar,"↻",()->reload());page.addView(pathBar);
         LinearLayout shortcuts=new LinearLayout(this); shortcuts.setPadding(0,dp(3),0,dp(3));
-        addButton(shortcuts,"Storage",()->chooseStorage());addButton(shortcuts,"Favorites",()->favoritesDialog());addButton(shortcuts,"Recent",()->recentDialog());addButton(shortcuts,"New folder",()->createFolder());addButton(shortcuts,"Shizuku files",()->startActivity(new Intent(this,ShizukuFileActivity.class)));page.addView(shortcuts);
+        addButton(shortcuts,"Storage",()->chooseStorage());addButton(shortcuts,"Favorites",()->favoritesDialog());addButton(shortcuts,"Recent",()->recentDialog());addButton(shortcuts,"New folder",()->createFolder());addButton(shortcuts,"Shizuku files",()->startActivity(new Intent(this,ShizukuFileActivity.class)));addButton(shortcuts,"APK Exporter",()->startActivity(new Intent(this,MainActivity.class)));page.addView(shortcuts);
         LinearLayout infoTabs=new LinearLayout(this);infoTabs.setPadding(0,dp(2),0,dp(3));addButton(infoTabs,"Patch notes",()->showPatchNotes());addButton(infoTabs,"Credits",()->showCredits());page.addView(infoTabs);
         searchBox=new EditText(this); searchBox.setSingleLine(true);searchBox.setHint("Search files");searchBox.setHintTextColor(textMuted);searchBox.setTextColor(textMain);searchBox.setPadding(dp(12),0,dp(12),0);searchBox.setBackgroundColor(panel);page.addView(searchBox,new LinearLayout.LayoutParams(-1,dp(44)));
         LinearLayout actions=new LinearLayout(this);actions.setPadding(0,dp(3),0,dp(2));selectButton=addButton(actions,"Select",()->toggleSelect());addButton(actions,"Copy",()->batchCopyMove("copy"));addButton(actions,"Move",()->batchCopyMove("move"));addButton(actions,"Delete",()->batchDelete());page.addView(actions);
@@ -75,9 +75,27 @@ public class CarchiverActivity extends Activity {
         summary=label("SYSTEM READY  •  SELECT STORAGE TO SCAN",10,textMuted,false);page.addView(summary,new LinearLayout.LayoutParams(-1,dp(24)));setContentView(page);
         searchBox.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int count,int after){}public void onTextChanged(CharSequence s,int st,int before,int count){filter(s.toString());}public void afterTextChanged(Editable e){}});
     }
+
+    private void showStartupShizuku(){
+        if(getSharedPreferences(PREFS,MODE_PRIVATE).getBoolean("startup_shizuku_seen",false))return;
+        getSharedPreferences(PREFS,MODE_PRIVATE).edit().putBoolean("startup_shizuku_seen",true).apply();
+        new AlertDialog.Builder(this).setTitle("Shizuku access")
+          .setMessage("Use Shizuku for the extended file browser? Start or connect Shizuku first, then grant Carchiver permission. Access depends on Android's restrictions.")
+          .setNegativeButton("Later",null)
+          .setNeutralButton("Shizuku setup",(d,w)->startActivity(new Intent(this,ShizukuActivity.class)))
+          .setPositiveButton("Open Shizuku files",(d,w)->startActivity(new Intent(this,ShizukuFileActivity.class))).show();
+    }
+    private void themeDialog(){
+        String[] themes={"ZARCHIVER GREEN","CYBERPUNK","PLASMA","ARCTIC","CUSTOM"};
+        new AlertDialog.Builder(this).setTitle("Choose theme").setItems(themes,(d,w)->{
+          getSharedPreferences(PREFS,MODE_PRIVATE).edit().putString("theme",themes[w]).apply();
+          if("CUSTOM".equals(themes[w])){int[] colors={0xFF8BC34A,0xFFFF4FD8,0xFFFF8A3D,0xFF63BFFF,0xFFFF3030};String[] names={"Green","Pink","Orange","Blue","Red"};new AlertDialog.Builder(this).setTitle("Accent color").setItems(names,(cd,cw)->getSharedPreferences(PREFS,MODE_PRIVATE).edit().putInt("custom_accent",colors[cw]).apply()).setPositiveButton("Done",null).show();}
+          recreate();
+        }).show();
+    }
     private void showPatchNotes(){new AlertDialog.Builder(this).setTitle("PATCH NOTES • 1.2").setMessage("File manager-first startup\nShizuku shortcut\nPatch Notes and Credits tabs\nFile browsing, ZIP tools, favorites, recents, search and bulk actions").setPositiveButton("Close",null).show();}
     private void showCredits(){new AlertDialog.Builder(this).setTitle("CREDITS").setMessage("Carchiver\nFile manager and APK exporter\n\nCredit: catosun / Cathtooblack\nShizuku API by RikkaApps").setNeutralButton("Open profile",(d,w)->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/catosun/Cathtooblack")))).setPositiveButton("Close",null).show();}
-    private void moreMenu(){new AlertDialog.Builder(this).setTitle("CARCHIVER // CONTROL").setItems(new String[]{"Choose storage","Favorites","Recent files","Sort","Storage info","Patch notes","Credits","Clear selection","Refresh"},(d,w)->{switch(w){case 0:chooseStorage();break;case 1:favoritesDialog();break;case 2:recentDialog();break;case 3:sortDialog();break;case 4:storageInfo();break;case 5:showPatchNotes();break;case 6:showCredits();break;case 7:clearSelection();break;case 8:reload();break;}}).show();}
+    private void moreMenu(){new AlertDialog.Builder(this).setTitle("CARCHIVER // CONTROL").setItems(new String[]{"Choose storage","Favorites","Recent files","Sort","Storage info","Patch notes","Credits","Themes","APK Exporter","Check for updates","Shizuku files","Clear selection","Refresh"},(d,w)->{switch(w){case 0:chooseStorage();break;case 1:favoritesDialog();break;case 2:recentDialog();break;case 3:sortDialog();break;case 4:storageInfo();break;case 5:showPatchNotes();break;case 6:showCredits();break;case 7:themeDialog();break;case 8:startActivity(new Intent(this,MainActivity.class));break;case 9:UpdateManager.check(this,true);break;case 10:startActivity(new Intent(this,ShizukuFileActivity.class));break;case 11:clearSelection();break;case 12:reload();break;}}).show();}
     private String fileGlyph(DocumentFile f){if(f.isDirectory())return "📁";String e=ext(f.getName()).toLowerCase(Locale.ROOT);if(e.equals("apk"))return "⬇";if(e.equals("zip")||e.equals("rar")||e.equals("7z"))return "▣";if(Arrays.asList("jpg","jpeg","png","gif","webp").contains(e))return "▧";if(Arrays.asList("mp4","mkv","mov").contains(e))return "▶";if(Arrays.asList("mp3","wav","ogg").contains(e))return "♫";if(Arrays.asList("txt","md","json","xml","js","java").contains(e))return "≡";return "•";}
     private int fileColor(DocumentFile f){String e=ext(f.getName()).toLowerCase(Locale.ROOT);if(e.equals("apk"))return 0xFF72D19B;if(e.equals("zip")||e.equals("rar")||e.equals("7z"))return 0xFFFFC36A;if(Arrays.asList("jpg","jpeg","png","gif","webp").contains(e))return 0xFF75B8FF;return 0xFFB8BBC4;}
     private Button addButton(LinearLayout parent,String text,Runnable action){Button b=btn(text);b.setOnClickListener(v->action.run());parent.addView(b,new LinearLayout.LayoutParams(0,dp(44),1));return b;}
