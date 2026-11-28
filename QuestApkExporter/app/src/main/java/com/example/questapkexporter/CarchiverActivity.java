@@ -15,6 +15,8 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ListView;
+import android.widget.ImageView;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.documentfile.provider.DocumentFile;
@@ -97,8 +99,8 @@ public class CarchiverActivity extends Activity {
     private void sortDialog(){new AlertDialog.Builder(this).setTitle("Sort by").setItems(new String[]{"Name","Date modified","Size","File type"},(d,w)->{sortFiles(new String[]{"name","date","size","type"}[w]);filter(searchBox.getText().toString());}).show();}
     private void goUp(){if(folder==null)return;DocumentFile p=folder.getParentFile();if(p!=null){folder=p;reload();}}
     private void createFolder(){if(folder==null||!folder.canWrite()){toast("Select writable storage.");return;}EditText input=new EditText(this);input.setHint("Folder name");new AlertDialog.Builder(this).setTitle("Create folder").setView(input).setNegativeButton("Cancel",null).setPositiveButton("Create",(d,w)->{String n=input.getText().toString().trim();if(!n.isEmpty())toast(folder.createDirectory(n)==null?"Failed":"Folder created");reload();}).show();}
-    private void fileActions(DocumentFile f){String[] items=f.isDirectory()?new String[]{"Open","Copy to…","Move to…","Rename","Delete","Info","Add favorite"}:new String[]{"Open with…","Copy to…","Move to…","Rename","Delete","Info","Add favorite","APK details/install","Browse ZIP"};
-        new AlertDialog.Builder(this).setTitle(f.getName()).setItems(items,(d,w)->{switch(items[w]){case "Open":folder=f;reload();break;case "Open with…":openFile(f);break;case "Copy to…":pendingOperation="copy-single";pendingFile=f;chooseDestination();break;case "Move to…":pendingOperation="move-single";pendingFile=f;chooseDestination();break;case "Rename":rename(f);break;case "Delete":deleteOne(f);break;case "Info":info(f);break;case "Add favorite":saveFavorite(f);break;case "APK details/install":apkInfo(f);break;case "Browse ZIP":browseZip(f);break;}}).show();}
+    private void fileActions(DocumentFile f){String[] items=f.isDirectory()?new String[]{"Open folder","Copy to…","Move to…","Rename","Delete","Properties","Add favorite"}:new String[]{"Preview inside app","Open with external app","Copy to…","Move to…","Rename","Delete","Properties","Add favorite","APK details/install","Browse ZIP"};
+        new AlertDialog.Builder(this).setTitle(f.getName()).setItems(items,(d,w)->{switch(items[w]){case "Open folder":folder=f;reload();break;case "Preview inside app":previewFile(f);break;case "Open with external app":openFile(f);break;case "Copy to…":pendingOperation="copy-single";pendingFile=f;chooseDestination();break;case "Move to…":pendingOperation="move-single";pendingFile=f;chooseDestination();break;case "Rename":rename(f);break;case "Delete":deleteOne(f);break;case "Properties":info(f);break;case "Add favorite":saveFavorite(f);break;case "APK details/install":apkInfo(f);break;case "Browse ZIP":browseZip(f);break;}}).show();}
     private DocumentFile pendingFile;
     private void openFile(DocumentFile f){try{Intent i=new Intent(Intent.ACTION_VIEW);i.setDataAndType(f.getUri(),f.getType()==null?"*/*":f.getType());i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);startActivity(Intent.createChooser(i,"Open file"));addRecent(f);}catch(Exception e){toast("No compatible app found.");}}
     private void chooseDestination(){if(tree==null){toast("Choose storage first.");return;}showInternalDestinationPicker(tree);}
