@@ -68,24 +68,40 @@ public class MainActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(pad, pad, pad, pad);
-        root.setBackgroundColor(0xFFF4F6FA);
+        root.setBackgroundColor(0xFF101010);
 
         TextView title = new TextView(this);
-        title.setText("Quest APK Exporter");
+        title.setText("QUEST FILES");
         title.setTextSize(24);
-        title.setTextColor(0xFF172033);
+        title.setTextColor(0xFFFF3030);
         title.setGravity(Gravity.CENTER_VERTICAL);
         root.addView(title, new LinearLayout.LayoutParams(-1, dp(44)));
 
         TextView subtitle = new TextView(this);
-        subtitle.setText("Select an installed app to copy its APK files.");
+        subtitle.setText("APK EXPORTER  •  FILE MANAGER  •  SHIZUKU");
         subtitle.setTextSize(14);
-        subtitle.setTextColor(0xFF536078);
+        subtitle.setTextColor(0xFFB8B8B8);
         root.addView(subtitle, new LinearLayout.LayoutParams(-1, dp(34)));
+
+        LinearLayout tools = new LinearLayout(this);
+        tools.setOrientation(LinearLayout.HORIZONTAL);
+        Button fileManager = new Button(this);
+        fileManager.setText("File Manager");
+        fileManager.setTextColor(0xFFFFFFFF);
+        fileManager.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFFB51F26));
+        fileManager.setOnClickListener(v -> startActivity(new Intent(this, FileManagerActivity.class)));
+        tools.addView(fileManager, new LinearLayout.LayoutParams(0, dp(46), 1f));
+        Button shizuku = new Button(this);
+        shizuku.setText("Shizuku");
+        shizuku.setTextColor(0xFFFFFFFF);
+        shizuku.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFFB51F26));
+        shizuku.setOnClickListener(v -> startActivity(new Intent(this, ShizukuActivity.class)));
+        tools.addView(shizuku, new LinearLayout.LayoutParams(0, dp(46), 1f));
+        root.addView(tools);
 
         EditText search = new EditText(this);
         search.setSingleLine(true);
-        search.setHint("Search installed apps");
+        search.setHint("Search installed apps");\n        search.setTextColor(0xFFEAEAEA);\n        search.setHintTextColor(0xFF8A8A8A);\n        search.setBackgroundColor(0xFF222222);
         root.addView(search, new LinearLayout.LayoutParams(-1, dp(52)));
 
         ListView listView = new ListView(this);
@@ -97,8 +113,8 @@ public class MainActivity extends Activity {
                 row.setText(entry.label + "\n" + entry.packageName);
                 row.setTextSize(14);
                 row.setPadding(dp(12), dp(10), dp(12), dp(10));
-                row.setTextColor(entry == selectedApp ? 0xFF174EA6 : 0xFF172033);
-                row.setBackgroundColor(entry == selectedApp ? 0xFFDCE8FA : 0xFFFFFFFF);
+                row.setTextColor(entry == selectedApp ? 0xFFFF5A5A : 0xFFE5E5E5);
+                row.setBackgroundColor(entry == selectedApp ? 0xFF3A1717 : 0xFF1B1B1B);
                 return row;
             }
         };
@@ -114,25 +130,25 @@ public class MainActivity extends Activity {
         selectedText = new TextView(this);
         selectedText.setText("Select an app from the list.");
         selectedText.setTextSize(13);
-        selectedText.setTextColor(0xFF39465C);
+        selectedText.setTextColor(0xFFE0E0E0);
         selectedText.setPadding(0, dp(8), 0, dp(8));
         root.addView(selectedText);
 
         folderText = new TextView(this);
         folderText.setTextSize(12);
-        folderText.setTextColor(0xFF536078);
+        folderText.setTextColor(0xFFAAAAAA);
         root.addView(folderText);
 
         LinearLayout buttons = new LinearLayout(this);
         buttons.setOrientation(LinearLayout.HORIZONTAL);
 
         Button chooseFolder = new Button(this);
-        chooseFolder.setText("Choose folder");
+        chooseFolder.setText("Choose folder");\n        chooseFolder.setTextColor(0xFFFFFFFF);\n        chooseFolder.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFFB51F26));
         chooseFolder.setOnClickListener(v -> chooseFolder());
         buttons.addView(chooseFolder, new LinearLayout.LayoutParams(0, dp(52), 1f));
 
         exportButton = new Button(this);
-        exportButton.setText("Export APK");
+        exportButton.setText("Export APK");\n        exportButton.setTextColor(0xFFFFFFFF);\n        exportButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFFB51F26));
         exportButton.setEnabled(false);
         exportButton.setOnClickListener(v -> beginExport());
         buttons.addView(exportButton, new LinearLayout.LayoutParams(0, dp(52), 1f));
@@ -145,7 +161,7 @@ public class MainActivity extends Activity {
         statusText = new TextView(this);
         statusText.setText("Loading installed apps...");
         statusText.setTextSize(12);
-        statusText.setTextColor(0xFF536078);
+        statusText.setTextColor(0xFFB8B8B8);
         root.addView(statusText, new LinearLayout.LayoutParams(-1, dp(38)));
 
         setContentView(root);
