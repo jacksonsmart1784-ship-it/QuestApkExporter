@@ -60,7 +60,8 @@ public class MainActivity extends Activity {
         destinationTree = readSavedFolder();
         buildUi();
         refreshFolderLabel();
-        loadApps();\n        UpdateManager.check(this, false);
+        loadApps();
+        UpdateManager.check(this, false);
     }
 
     private void buildUi() {
