@@ -41,44 +41,49 @@ public class CarchiverActivity extends Activity {
         buildUi(); reload();
     }
     private void buildUi(){
-        LinearLayout page=new LinearLayout(this); page.setOrientation(1); page.setPadding(dp(12),dp(10),dp(12),dp(8)); page.setBackgroundColor(0xFF0C0C0D);
-        page.addView(label("CARCHIVER FILE MANAGER",22,0xFFFF4040,true),new LinearLayout.LayoutParams(-1,dp(46)));
-        location=label("No folder selected",13,0xFFFF8A8A,false); page.addView(location,new LinearLayout.LayoutParams(-1,dp(34)));
-        LinearLayout top=new LinearLayout(this); top.setOrientation(0);
-        addButton(top,"Storage",()->chooseStorage()); upButton=addButton(top,"Up",()->goUp());
-        addButton(top,"New folder",()->createFolder()); addButton(top,"Refresh",()->reload()); page.addView(top);
-        LinearLayout tools=new LinearLayout(this); tools.setOrientation(0);
-        selectButton=addButton(tools,"Select",()->toggleSelect());
-        addButton(tools,"Copy",()->batchCopyMove("copy")); addButton(tools,"Move",()->batchCopyMove("move"));
-        addButton(tools,"Delete",()->batchDelete()); page.addView(tools);
-        LinearLayout tools2=new LinearLayout(this); tools2.setOrientation(0);
-        addButton(tools2,"ZIP",()->createZip()); addButton(tools2,"Extract",()->extractSelectedZip());
-        addButton(tools2,"Sort",()->sortDialog()); addButton(tools2,"★",()->favoritesDialog()); page.addView(tools2);
-        LinearLayout tools3=new LinearLayout(this); tools3.setOrientation(0);
-        addButton(tools3,"Recent",()->recentDialog()); addButton(tools3,"Storage",()->storageInfo());
-        addButton(tools3,"Clear selection",()->clearSelection()); page.addView(tools3);
-        searchBox=new EditText(this); searchBox.setSingleLine(true); searchBox.setHint("Search this folder");
-        searchBox.setHintTextColor(0xFF77777D); searchBox.setTextColor(0xFFEDEDED); searchBox.setBackgroundColor(0xFF1D1D20);
-        page.addView(searchBox,new LinearLayout.LayoutParams(-1,dp(46)));
-        ListView rows=new ListView(this); rows.setChoiceMode(ListView.CHOICE_MODE_MULTIPLE);
-        rows.setDivider(new android.graphics.drawable.ColorDrawable(0xFF28282A)); rows.setDividerHeight(dp(1));
+        LinearLayout page=new LinearLayout(this); page.setOrientation(1); page.setPadding(dp(10),dp(8),dp(10),dp(6)); page.setBackgroundColor(0xFF111318);
+        LinearLayout header=new LinearLayout(this); header.setGravity(Gravity.CENTER_VERTICAL); header.setPadding(dp(8),0,dp(8),0); header.setBackgroundColor(0xFF20232A);
+        TextView logo=label("C",24,0xFFB6A0FF,true); logo.setGravity(Gravity.CENTER); logo.setBackgroundColor(0xFF51427D); header.addView(logo,new LinearLayout.LayoutParams(dp(42),dp(42)));
+        LinearLayout heading=new LinearLayout(this); heading.setOrientation(1); heading.setPadding(dp(10),0,0,0);
+        heading.addView(label("CARCHIVER",19,0xFFF0F0F5,true)); heading.addView(label("File manager • Quest",11,0xFF9DA2AE,false));
+        header.addView(heading,new LinearLayout.LayoutParams(0,dp(48),1)); addButton(header,"⋮",()->moreMenu());
+        page.addView(header,new LinearLayout.LayoutParams(-1,dp(54)));
+        LinearLayout pathBar=new LinearLayout(this); pathBar.setGravity(Gravity.CENTER_VERTICAL); pathBar.setPadding(dp(8),dp(2),dp(8),dp(2)); pathBar.setBackgroundColor(0xFF242730);
+        upButton=addButton(pathBar,"↑",()->goUp());
+        location=label("Select storage",13,0xFFD5D6DD,false); location.setSingleLine(true); pathBar.addView(location,new LinearLayout.LayoutParams(0,dp(42),1));
+        addButton(pathBar,"⟳",()->reload()); page.addView(pathBar);
+        LinearLayout quick=new LinearLayout(this); quick.setOrientation(0);
+        addButton(quick,"Storage",()->chooseStorage()); addButton(quick,"★ Favorites",()->favoritesDialog()); addButton(quick,"Recent",()->recentDialog()); addButton(quick,"New folder",()->createFolder()); page.addView(quick);
+        searchBox=new EditText(this); searchBox.setSingleLine(true); searchBox.setHint("  Search files and folders"); searchBox.setHintTextColor(0xFF858A96); searchBox.setTextColor(0xFFE8E9EF); searchBox.setPadding(dp(12),0,dp(12),0); searchBox.setBackgroundColor(0xFF272B34);
+        page.addView(searchBox,new LinearLayout.LayoutParams(-1,dp(42)));
+        LinearLayout actions=new LinearLayout(this); actions.setOrientation(0);
+        selectButton=addButton(actions,"Select",()->toggleSelect()); addButton(actions,"Copy",()->batchCopyMove("copy")); addButton(actions,"Move",()->batchCopyMove("move")); addButton(actions,"Delete",()->batchDelete()); page.addView(actions);
+        LinearLayout archive=new LinearLayout(this); archive.setOrientation(0);
+        addButton(archive,"Create ZIP",()->createZip()); addButton(archive,"Extract ZIP",()->extractSelectedZip()); addButton(archive,"Sort",()->sortDialog()); addButton(archive,"Info",()->storageInfo()); page.addView(archive);
+        ListView rows=new ListView(this); rows.setChoiceMode(ListView.CHOICE_MODE_MULTIPLE); rows.setDivider(new android.graphics.drawable.ColorDrawable(0xFF30343D)); rows.setDividerHeight(dp(1)); rows.setBackgroundColor(0xFF171A20);
         adapter=new ArrayAdapter<DocumentFile>(this,android.R.layout.simple_list_item_1,filtered){
             @Override public View getView(int pos,View old,ViewGroup parent){
-                TextView row=(TextView)super.getView(pos,old,parent); DocumentFile item=getItem(pos);
-                String name=item.getName()==null?"(unnamed)":item.getName();
-                boolean mark=selected.contains(item.getUri().toString());
-                row.setText((mark?"✓  ":"")+(item.isDirectory()?"▰  ":"▱  ")+name+(item.isDirectory()?"/":"")+"   "+(item.isDirectory()?"":readable(item.length())));
-                row.setTextColor(item.isDirectory()?0xFFFF7272:0xFFE4E4E7); row.setTextSize(16);
-                row.setPadding(dp(12),dp(12),dp(12),dp(12)); row.setBackgroundColor(mark?0xFF402020:0xFF171719); return row;
+                DocumentFile item=getItem(pos); String name=item.getName()==null?"(unnamed)":item.getName(); boolean mark=selected.contains(item.getUri().toString());
+                LinearLayout row=new LinearLayout(CarchiverActivity.this); row.setOrientation(0); row.setGravity(Gravity.CENTER_VERTICAL); row.setPadding(dp(10),dp(5),dp(12),dp(5)); row.setBackgroundColor(mark?0xFF333044:0xFF171A20);
+                TextView icon=label(fileGlyph(item),24,item.isDirectory()?0xFFB6A0FF:fileColor(item),true); icon.setGravity(Gravity.CENTER); row.addView(icon,new LinearLayout.LayoutParams(dp(44),dp(48)));
+                LinearLayout detail=new LinearLayout(CarchiverActivity.this); detail.setOrientation(1); detail.setGravity(Gravity.CENTER_VERTICAL);
+                detail.addView(label((mark?"✓  ":"")+name+(item.isDirectory()?"/":""),15,0xFFE7E8EE,false));
+                String sub=item.isDirectory()?"Folder":ext(name).toUpperCase(Locale.ROOT)+" • "+readable(item.length());
+                detail.addView(label(sub,11,0xFF8E94A2,false)); row.addView(detail,new LinearLayout.LayoutParams(0,dp(50),1));
+                TextView more=label("⋮",22,0xFF8E94A2,false); more.setGravity(Gravity.CENTER); row.addView(more,new LinearLayout.LayoutParams(dp(30),dp(48)));
+                return row;
             }
         }; rows.setAdapter(adapter);
         rows.setOnItemClickListener((p,v,pos,id)->{DocumentFile f=filtered.get(pos); if(selecting){toggleItem(f);} else if(f.isDirectory()){folder=f;reload();} else fileActions(f);});
         rows.setOnItemLongClickListener((p,v,pos,id)->{if(!selecting){selecting=true;selectButton.setText("Done");}toggleItem(filtered.get(pos));return true;});
         page.addView(rows,new LinearLayout.LayoutParams(-1,0,1));
-        summary=label("Choose Storage to grant folder access",12,0xFF929298,false); page.addView(summary,new LinearLayout.LayoutParams(-1,dp(30)));
-        addButton(page,"Close",()->finish()); setContentView(page);
+        summary=label("Grant folder access to begin",12,0xFF9298A4,false); page.addView(summary,new LinearLayout.LayoutParams(-1,dp(28)));
+        setContentView(page);
         searchBox.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){} public void onTextChanged(CharSequence s,int st,int before,int count){filter(s.toString());}public void afterTextChanged(Editable e){}});
     }
+    private void moreMenu(){new AlertDialog.Builder(this).setTitle("Carchiver tools").setItems(new String[]{"Choose storage","Favorites","Recent files","Sort","Storage info","Clear selection","Refresh"},(d,w)->{switch(w){case 0:chooseStorage();break;case 1:favoritesDialog();break;case 2:recentDialog();break;case 3:sortDialog();break;case 4:storageInfo();break;case 5:clearSelection();break;case 6:reload();break;}}).show();}
+    private String fileGlyph(DocumentFile f){if(f.isDirectory())return "📁";String e=ext(f.getName()).toLowerCase(Locale.ROOT);if(e.equals("apk"))return "⬇";if(e.equals("zip")||e.equals("rar")||e.equals("7z"))return "▣";if(Arrays.asList("jpg","jpeg","png","gif","webp").contains(e))return "▧";if(Arrays.asList("mp4","mkv","mov").contains(e))return "▶";if(Arrays.asList("mp3","wav","ogg").contains(e))return "♫";if(Arrays.asList("txt","md","json","xml","js","java").contains(e))return "≡";return "•";}
+    private int fileColor(DocumentFile f){String e=ext(f.getName()).toLowerCase(Locale.ROOT);if(e.equals("apk"))return 0xFF72D19B;if(e.equals("zip")||e.equals("rar")||e.equals("7z"))return 0xFFFFC36A;if(Arrays.asList("jpg","jpeg","png","gif","webp").contains(e))return 0xFF75B8FF;return 0xFFB8BBC4;}
     private Button addButton(LinearLayout parent,String text,Runnable action){Button b=btn(text);b.setOnClickListener(v->action.run());parent.addView(b,new LinearLayout.LayoutParams(0,dp(44),1));return b;}
     private Button addButton(ViewGroup parent,String text,Runnable action){Button b=btn(text);b.setOnClickListener(v->action.run());parent.addView(b,new LinearLayout.LayoutParams(-1,dp(44)));return b;}
     private void toggleSelect(){selecting=!selecting;selectButton.setText(selecting?"Done":"Select");if(!selecting)clearSelection();else toast("Tap files to select them.");}
