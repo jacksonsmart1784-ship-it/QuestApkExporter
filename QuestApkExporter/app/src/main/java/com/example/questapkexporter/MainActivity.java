@@ -101,7 +101,10 @@ public class MainActivity extends Activity {
 
         EditText search = new EditText(this);
         search.setSingleLine(true);
-        search.setHint("Search installed apps");\n        search.setTextColor(0xFFEAEAEA);\n        search.setHintTextColor(0xFF8A8A8A);\n        search.setBackgroundColor(0xFF222222);
+        search.setHint("Search installed apps");
+        search.setTextColor(0xFFEAEAEA);
+        search.setHintTextColor(0xFF8A8A8A);
+        search.setBackgroundColor(0xFF222222);
         root.addView(search, new LinearLayout.LayoutParams(-1, dp(52)));
 
         ListView listView = new ListView(this);
@@ -143,12 +146,16 @@ public class MainActivity extends Activity {
         buttons.setOrientation(LinearLayout.HORIZONTAL);
 
         Button chooseFolder = new Button(this);
-        chooseFolder.setText("Choose folder");\n        chooseFolder.setTextColor(0xFFFFFFFF);\n        chooseFolder.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFFB51F26));
+        chooseFolder.setText("Choose folder");
+        chooseFolder.setTextColor(0xFFFFFFFF);
+        chooseFolder.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFFB51F26));
         chooseFolder.setOnClickListener(v -> chooseFolder());
         buttons.addView(chooseFolder, new LinearLayout.LayoutParams(0, dp(52), 1f));
 
         exportButton = new Button(this);
-        exportButton.setText("Export APK");\n        exportButton.setTextColor(0xFFFFFFFF);\n        exportButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFFB51F26));
+        exportButton.setText("Export APK");
+        exportButton.setTextColor(0xFFFFFFFF);
+        exportButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFFB51F26));
         exportButton.setEnabled(false);
         exportButton.setOnClickListener(v -> beginExport());
         buttons.addView(exportButton, new LinearLayout.LayoutParams(0, dp(52), 1f));
