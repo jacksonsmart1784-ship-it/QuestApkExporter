@@ -2,7 +2,7 @@ package com.example.questapkexporter;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.app.DownloadManager;
+import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -116,7 +116,7 @@ public final class UpdateManager {
                     catch(Exception e){ Toast.makeText(activity,"Could not open package installer: "+e.getMessage(),Toast.LENGTH_LONG).show(); }
                 });
             } catch(Exception e) {
-                activity.runOnUiThread(() -> Toast.makeText(activity,"Update download failed: "+e.getMessage(),Toast.LENGTH_LONG).show());
+                activity.runOnUiThread(() -> { progress.dismiss(); Toast.makeText(activity,"Update download failed: "+e.getMessage(),Toast.LENGTH_LONG).show(); });
             } finally {
                 if(apk.exists()) apk.deleteOnExit();
             }
