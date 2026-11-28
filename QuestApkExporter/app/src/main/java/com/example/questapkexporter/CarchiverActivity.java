@@ -102,6 +102,23 @@ public class CarchiverActivity extends Activity {
     private void fileActions(DocumentFile f){String[] items=f.isDirectory()?new String[]{"Open folder","Copy to…","Move to…","Rename","Delete","Properties","Add favorite"}:new String[]{"Preview inside app","Open with external app","Copy to…","Move to…","Rename","Delete","Properties","Add favorite","APK details/install","Browse ZIP"};
         new AlertDialog.Builder(this).setTitle(f.getName()).setItems(items,(d,w)->{switch(items[w]){case "Open folder":folder=f;reload();break;case "Preview inside app":previewFile(f);break;case "Open with external app":openFile(f);break;case "Copy to…":pendingOperation="copy-single";pendingFile=f;chooseDestination();break;case "Move to…":pendingOperation="move-single";pendingFile=f;chooseDestination();break;case "Rename":rename(f);break;case "Delete":deleteOne(f);break;case "Properties":info(f);break;case "Add favorite":saveFavorite(f);break;case "APK details/install":apkInfo(f);break;case "Browse ZIP":browseZip(f);break;}}).show();}
     private DocumentFile pendingFile;
+    private void previewFile(DocumentFile f){
+        String name=String.valueOf(f.getName());String e=ext(name).toLowerCase(Locale.ROOT);
+        try{
+            if(Arrays.asList("png","jpg","jpeg","gif","webp","bmp").contains(e)){
+                android.graphics.Bitmap bitmap;
+                try(InputStream in=getContentResolver().openInputStream(f.getUri())){bitmap=android.graphics.BitmapFactory.decodeStream(in);}
+                if(bitmap==null){toast("Image preview unavailable");return;}
+                ImageView image=new ImageView(this);image.setImageBitmap(bitmap);image.setAdjustViewBounds(true);image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                ScrollView sc=new ScrollView(this);sc.addView(image);new AlertDialog.Builder(this).setTitle(name).setView(sc).setPositiveButton("Close",null).setNeutralButton("Open externally",(d,w)->openFile(f)).show();addRecent(f);return;
+            }
+            if(Arrays.asList("txt","md","json","xml","html","htm","log","csv","js","java","css","ini","cfg").contains(e)){
+                StringBuilder out=new StringBuilder();try(InputStream in=getContentResolver().openInputStream(f.getUri());Reader reader=new InputStreamReader(in,java.nio.charset.StandardCharsets.UTF_8)){char[] buffer=new char[4096];int n;while((n=reader.read(buffer))>0){if(out.length()+n>1024*1024){out.append("\\n\\n[Preview truncated at 1 MB]");break;}out.append(buffer,0,n);}}
+                TextView text=label(out.toString(),14,textMain,false);text.setPadding(dp(12),dp(10),dp(12),dp(10));text.setGravity(Gravity.TOP);text.setTextIsSelectable(true);ScrollView sc=new ScrollView(this);sc.addView(text);new AlertDialog.Builder(this).setTitle(name).setView(sc).setPositiveButton("Close",null).setNeutralButton("Open externally",(d,w)->openFile(f)).show();addRecent(f);return;
+            }
+            toast("No in-app preview for this file type.");
+        }catch(Exception ex){toast("Preview failed: "+ex.getMessage());}
+    }
     private void openFile(DocumentFile f){try{Intent i=new Intent(Intent.ACTION_VIEW);i.setDataAndType(f.getUri(),f.getType()==null?"*/*":f.getType());i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);startActivity(Intent.createChooser(i,"Open file"));addRecent(f);}catch(Exception e){toast("No compatible app found.");}}
     private void chooseDestination(){if(tree==null){toast("Choose storage first.");return;}showInternalDestinationPicker(tree);}
     private void showInternalDestinationPicker(DocumentFile start){final DocumentFile[] current={start};final AlertDialog[] dlg={null};final ListView list=new ListView(this);final ArrayAdapter<String> names=new ArrayAdapter<>(this,android.R.layout.simple_list_item_1,new ArrayList<String>());list.setAdapter(names);
