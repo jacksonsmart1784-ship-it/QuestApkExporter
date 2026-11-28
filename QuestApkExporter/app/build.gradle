@@ -13,7 +13,7 @@ android {
     defaultConfig {
         applicationId 'com.example.questapkexporter'
         minSdk 26
-        targetSdk 32
+        targetSdk 33
         versionCode (System.getenv('BUILD_NUMBER') != null ? Integer.parseInt(System.getenv('BUILD_NUMBER')) + 3 : 3)
         versionName (System.getenv('BUILD_NUMBER') != null ? '1.2.' + System.getenv('BUILD_NUMBER') : '1.2')
     }
