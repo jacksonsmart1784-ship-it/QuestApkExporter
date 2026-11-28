@@ -45,8 +45,16 @@ jobs:
             exit 1
           fi
           mkdir -p QuestApkExporter/app
-          echo "$CARCHIVER_KEYSTORE_BASE64" | base64 --decode > QuestApkExporter/app/carchiver-release.jks
+          # Normalize pasted secret whitespace and fail cleanly on malformed Base64.
+          printf '%s' "$CARCHIVER_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > QuestApkExporter/app/carchiver-release.jks
           chmod 600 QuestApkExporter/app/carchiver-release.jks
+          if [ ! -s QuestApkExporter/app/carchiver-release.jks ]; then
+            echo "::error::Decoded keystore is empty. Re-save CARCHIVER_KEYSTORE_BASE64 using the corrected Base64 file."
+            exit 1
+          fi
+          if ! file QuestApkExporter/app/carchiver-release.jks | grep -q 'Java KeyStore\|data'; then
+            echo "::warning::Decoded signing file format could not be identified; continuing to Gradle validation."
+          fi
 
       - name: Build signed release APK
         working-directory: QuestApkExporter
