@@ -41,45 +41,33 @@ public class CarchiverActivity extends Activity {
         buildUi(); reload();
     }
     private void buildUi(){
-        LinearLayout page=new LinearLayout(this); page.setOrientation(1); page.setPadding(dp(10),dp(8),dp(10),dp(6)); page.setBackgroundColor(0xFF111318);
-        LinearLayout header=new LinearLayout(this); header.setGravity(Gravity.CENTER_VERTICAL); header.setPadding(dp(8),0,dp(8),0); header.setBackgroundColor(0xFF20232A);
-        TextView logo=label("C",24,0xFFB6A0FF,true); logo.setGravity(Gravity.CENTER); logo.setBackgroundColor(0xFF51427D); header.addView(logo,new LinearLayout.LayoutParams(dp(42),dp(42)));
-        LinearLayout heading=new LinearLayout(this); heading.setOrientation(1); heading.setPadding(dp(10),0,0,0);
-        heading.addView(label("CARCHIVER",19,0xFFF0F0F5,true)); heading.addView(label("File manager • Quest",11,0xFF9DA2AE,false));
-        header.addView(heading,new LinearLayout.LayoutParams(0,dp(48),1)); Button overflow=btn("⋮"); overflow.setOnClickListener(v->moreMenu()); header.addView(overflow,new LinearLayout.LayoutParams(dp(48),dp(44)));
-        page.addView(header,new LinearLayout.LayoutParams(-1,dp(54)));
-        LinearLayout pathBar=new LinearLayout(this); pathBar.setGravity(Gravity.CENTER_VERTICAL); pathBar.setPadding(dp(8),dp(2),dp(8),dp(2)); pathBar.setBackgroundColor(0xFF242730);
-        upButton=addButton(pathBar,"↑",()->goUp());
-        location=label("Select storage",13,0xFFD5D6DD,false); location.setSingleLine(true); pathBar.addView(location,new LinearLayout.LayoutParams(0,dp(42),1));
-        addButton(pathBar,"⟳",()->reload()); page.addView(pathBar);
-        LinearLayout quick=new LinearLayout(this); quick.setOrientation(0);
-        addButton(quick,"Storage",()->chooseStorage()); addButton(quick,"★ Favorites",()->favoritesDialog()); addButton(quick,"Recent",()->recentDialog()); addButton(quick,"New folder",()->createFolder()); page.addView(quick);
-        searchBox=new EditText(this); searchBox.setSingleLine(true); searchBox.setHint("  Search files and folders"); searchBox.setHintTextColor(0xFF858A96); searchBox.setTextColor(0xFFE8E9EF); searchBox.setPadding(dp(12),0,dp(12),0); searchBox.setBackgroundColor(0xFF272B34);
-        page.addView(searchBox,new LinearLayout.LayoutParams(-1,dp(42)));
-        LinearLayout actions=new LinearLayout(this); actions.setOrientation(0);
-        selectButton=addButton(actions,"Select",()->toggleSelect()); addButton(actions,"Copy",()->batchCopyMove("copy")); addButton(actions,"Move",()->batchCopyMove("move")); addButton(actions,"Delete",()->batchDelete()); page.addView(actions);
-        LinearLayout archive=new LinearLayout(this); archive.setOrientation(0);
-        addButton(archive,"Create ZIP",()->createZip()); addButton(archive,"Extract ZIP",()->extractSelectedZip()); addButton(archive,"Sort",()->sortDialog()); addButton(archive,"Info",()->storageInfo()); page.addView(archive);
-        ListView rows=new ListView(this); rows.setChoiceMode(ListView.CHOICE_MODE_MULTIPLE); rows.setDivider(new android.graphics.drawable.ColorDrawable(0xFF30343D)); rows.setDividerHeight(dp(1)); rows.setBackgroundColor(0xFF171A20);
+        LinearLayout page=new LinearLayout(this); page.setOrientation(1); page.setPadding(dp(12),dp(10),dp(12),dp(8)); page.setBackgroundColor(0xFF101217);
+        LinearLayout header=new LinearLayout(this); header.setGravity(Gravity.CENTER_VERTICAL); header.setPadding(dp(10),dp(8),dp(10),dp(8)); header.setBackgroundColor(0xFF1C1F26);
+        TextView logo=label("CA",17,0xFFFFFFFF,true); logo.setGravity(Gravity.CENTER); logo.setBackgroundColor(0xFFB82028); header.addView(logo,new LinearLayout.LayoutParams(dp(44),dp(44)));
+        LinearLayout heading=new LinearLayout(this); heading.setOrientation(1); heading.setPadding(dp(12),0,0,0);
+        heading.addView(label("CARCHIVER",18,0xFFF5F5F7,true)); heading.addView(label("File manager",12,0xFF9299A6,false));
+        header.addView(heading,new LinearLayout.LayoutParams(0,dp(48),1)); Button overflow=btn("⋮"); overflow.setOnClickListener(v->moreMenu()); header.addView(overflow,new LinearLayout.LayoutParams(dp(46),dp(42)));
+        page.addView(header,new LinearLayout.LayoutParams(-1,dp(62)));
+        LinearLayout pathBar=new LinearLayout(this); pathBar.setGravity(Gravity.CENTER_VERTICAL); pathBar.setPadding(dp(8),dp(4),dp(8),dp(4)); pathBar.setBackgroundColor(0xFF22252C); pathBar.setBackgroundTintList(null);
+        upButton=addButton(pathBar,"‹",()->goUp()); location=label("Choose storage",13,0xFFE0E2E8,true);location.setSingleLine(true);pathBar.addView(location,new LinearLayout.LayoutParams(0,dp(40),1));addButton(pathBar,"↻",()->reload());page.addView(pathBar);
+        LinearLayout shortcuts=new LinearLayout(this); shortcuts.setPadding(0,dp(3),0,dp(3));
+        addButton(shortcuts,"Storage",()->chooseStorage());addButton(shortcuts,"★",()->favoritesDialog());addButton(shortcuts,"Recent",()->recentDialog());addButton(shortcuts,"＋ Folder",()->createFolder());page.addView(shortcuts);
+        searchBox=new EditText(this); searchBox.setSingleLine(true);searchBox.setHint("Search in this folder");searchBox.setHintTextColor(0xFF777E8B);searchBox.setTextColor(0xFFF0F1F4);searchBox.setPadding(dp(12),0,dp(12),0);searchBox.setBackgroundColor(0xFF252932);page.addView(searchBox,new LinearLayout.LayoutParams(-1,dp(44)));
+        LinearLayout actions=new LinearLayout(this);actions.setPadding(0,dp(3),0,dp(2));selectButton=addButton(actions,"Select",()->toggleSelect());addButton(actions,"Copy",()->batchCopyMove("copy"));addButton(actions,"Move",()->batchCopyMove("move"));addButton(actions,"Delete",()->batchDelete());page.addView(actions);
+        LinearLayout tools=new LinearLayout(this);tools.setPadding(0,0,0,dp(3));addButton(tools,"ZIP",()->createZip());addButton(tools,"Extract",()->extractSelectedZip());addButton(tools,"Sort",()->sortDialog());addButton(tools,"Info",()->storageInfo());page.addView(tools);
+        ListView rows=new ListView(this);rows.setChoiceMode(ListView.CHOICE_MODE_MULTIPLE);rows.setDivider(new android.graphics.drawable.ColorDrawable(0xFF2A2D34));rows.setDividerHeight(dp(1));rows.setBackgroundColor(0xFF15171D);
         adapter=new ArrayAdapter<DocumentFile>(this,android.R.layout.simple_list_item_1,filtered){
-            @Override public View getView(int pos,View old,ViewGroup parent){
-                DocumentFile item=getItem(pos); String name=item.getName()==null?"(unnamed)":item.getName(); boolean mark=selected.contains(item.getUri().toString());
-                LinearLayout row=new LinearLayout(CarchiverActivity.this); row.setOrientation(0); row.setGravity(Gravity.CENTER_VERTICAL); row.setPadding(dp(10),dp(5),dp(12),dp(5)); row.setBackgroundColor(mark?0xFF333044:0xFF171A20);
-                TextView icon=label(fileGlyph(item),24,item.isDirectory()?0xFFB6A0FF:fileColor(item),true); icon.setGravity(Gravity.CENTER); row.addView(icon,new LinearLayout.LayoutParams(dp(44),dp(48)));
-                LinearLayout detail=new LinearLayout(CarchiverActivity.this); detail.setOrientation(1); detail.setGravity(Gravity.CENTER_VERTICAL);
-                detail.addView(label((mark?"✓  ":"")+name+(item.isDirectory()?"/":""),15,0xFFE7E8EE,false));
-                String sub=item.isDirectory()?"Folder":ext(name).toUpperCase(Locale.ROOT)+" • "+readable(item.length());
-                detail.addView(label(sub,11,0xFF8E94A2,false)); row.addView(detail,new LinearLayout.LayoutParams(0,dp(50),1));
-                TextView more=label("⋮",22,0xFF8E94A2,false); more.setGravity(Gravity.CENTER); row.addView(more,new LinearLayout.LayoutParams(dp(30),dp(48)));
-                return row;
-            }
-        }; rows.setAdapter(adapter);
-        rows.setOnItemClickListener((p,v,pos,id)->{DocumentFile f=filtered.get(pos); if(selecting){toggleItem(f);} else if(f.isDirectory()){folder=f;reload();} else fileActions(f);});
-        rows.setOnItemLongClickListener((p,v,pos,id)->{if(!selecting){selecting=true;selectButton.setText("Done");}toggleItem(filtered.get(pos));return true;});
-        page.addView(rows,new LinearLayout.LayoutParams(-1,0,1));
-        summary=label("Grant folder access to begin",12,0xFF9298A4,false); page.addView(summary,new LinearLayout.LayoutParams(-1,dp(28)));
-        setContentView(page);
-        searchBox.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){} public void onTextChanged(CharSequence s,int st,int before,int count){filter(s.toString());}public void afterTextChanged(Editable e){}});
+            @Override public View getView(int pos,View old,ViewGroup parent){DocumentFile item=getItem(pos);String name=item.getName()==null?"(unnamed)":item.getName();boolean mark=selected.contains(item.getUri().toString());
+                LinearLayout row=new LinearLayout(CarchiverActivity.this);row.setOrientation(0);row.setGravity(Gravity.CENTER_VERTICAL);row.setPadding(dp(10),dp(4),dp(8),dp(4));row.setBackgroundColor(mark?0xFF30303D:0xFF15171D);
+                TextView icon=label(fileGlyph(item),22,item.isDirectory()?0xFFCCB8FF:fileColor(item),true);icon.setGravity(Gravity.CENTER);row.addView(icon,new LinearLayout.LayoutParams(dp(40),dp(46)));
+                LinearLayout detail=new LinearLayout(CarchiverActivity.this);detail.setOrientation(1);detail.setGravity(Gravity.CENTER_VERTICAL);detail.addView(label((mark?"✓  ":"")+name+(item.isDirectory()?"/":""),14,0xFFE7E8ED,false));
+                String sub=item.isDirectory()?"Folder":ext(name).toUpperCase(Locale.ROOT)+" · "+readable(item.length());detail.addView(label(sub,11,0xFF89909D,false));row.addView(detail,new LinearLayout.LayoutParams(0,dp(48),1));
+                TextView more=label("›",22,0xFF808795,false);more.setGravity(Gravity.CENTER);row.addView(more,new LinearLayout.LayoutParams(dp(26),dp(48)));return row;
+            }};
+        rows.setAdapter(adapter);rows.setOnItemClickListener((p,v,pos,id)->{DocumentFile f=filtered.get(pos);if(selecting)toggleItem(f);else if(f.isDirectory()){folder=f;reload();}else fileActions(f);});
+        rows.setOnItemLongClickListener((p,v,pos,id)->{if(!selecting){selecting=true;selectButton.setText("Done");}toggleItem(filtered.get(pos));return true;});page.addView(rows,new LinearLayout.LayoutParams(-1,0,1));
+        summary=label("Select a folder to start",11,0xFF8B919D,false);page.addView(summary,new LinearLayout.LayoutParams(-1,dp(24)));setContentView(page);
+        searchBox.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int count,int after){}public void onTextChanged(CharSequence s,int st,int before,int count){filter(s.toString());}public void afterTextChanged(Editable e){}});
     }
     private void moreMenu(){new AlertDialog.Builder(this).setTitle("Carchiver tools").setItems(new String[]{"Choose storage","Favorites","Recent files","Sort","Storage info","Clear selection","Refresh"},(d,w)->{switch(w){case 0:chooseStorage();break;case 1:favoritesDialog();break;case 2:recentDialog();break;case 3:sortDialog();break;case 4:storageInfo();break;case 5:clearSelection();break;case 6:reload();break;}}).show();}
     private String fileGlyph(DocumentFile f){if(f.isDirectory())return "📁";String e=ext(f.getName()).toLowerCase(Locale.ROOT);if(e.equals("apk"))return "⬇";if(e.equals("zip")||e.equals("rar")||e.equals("7z"))return "▣";if(Arrays.asList("jpg","jpeg","png","gif","webp").contains(e))return "▧";if(Arrays.asList("mp4","mkv","mov").contains(e))return "▶";if(Arrays.asList("mp3","wav","ogg").contains(e))return "♫";if(Arrays.asList("txt","md","json","xml","js","java").contains(e))return "≡";return "•";}
@@ -108,7 +96,12 @@ public class CarchiverActivity extends Activity {
         new AlertDialog.Builder(this).setTitle(f.getName()).setItems(items,(d,w)->{switch(items[w]){case "Open":folder=f;reload();break;case "Open with…":openFile(f);break;case "Copy to…":pendingOperation="copy-single";pendingFile=f;chooseDestination();break;case "Move to…":pendingOperation="move-single";pendingFile=f;chooseDestination();break;case "Rename":rename(f);break;case "Delete":deleteOne(f);break;case "Info":info(f);break;case "Add favorite":saveFavorite(f);break;case "APK details/install":apkInfo(f);break;case "Browse ZIP":browseZip(f);break;}}).show();}
     private DocumentFile pendingFile;
     private void openFile(DocumentFile f){try{Intent i=new Intent(Intent.ACTION_VIEW);i.setDataAndType(f.getUri(),f.getType()==null?"*/*":f.getType());i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);startActivity(Intent.createChooser(i,"Open file"));addRecent(f);}catch(Exception e){toast("No compatible app found.");}}
-    private void chooseDestination(){Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);startActivityForResult(i,PICK_DEST);}
+    private void chooseDestination(){if(tree==null){toast("Choose storage first.");return;}showInternalDestinationPicker(tree);}
+    private void showInternalDestinationPicker(DocumentFile start){final DocumentFile[] current={start};final AlertDialog[] dlg={null};final ListView list=new ListView(this);final ArrayAdapter<String> names=new ArrayAdapter<>(this,android.R.layout.simple_list_item_1,new ArrayList<String>());list.setAdapter(names);
+        Runnable refresh=()->{names.clear();names.add("📁  "+(current[0].getName()==null?"Storage root":current[0].getName()));DocumentFile[] children=current[0].listFiles();if(children!=null){Arrays.sort(children,(a,b)->{if(a.isDirectory()!=b.isDirectory())return a.isDirectory()?-1:1;return String.valueOf(a.getName()).compareToIgnoreCase(String.valueOf(b.getName()));});for(DocumentFile f:children)if(f.isDirectory())names.add("📂  "+f.getName());}names.notifyDataSetChanged();};
+        list.setOnItemClickListener((p,v,pos,id)->{if(pos==0)return;String selectedName=names.getItem(pos).substring(3);DocumentFile child=current[0].findFile(selectedName);if(child!=null&&child.isDirectory()){current[0]=child;refresh.run();}});
+        list.setOnItemLongClickListener((p,v,pos,id)->{if(pos>0){String selectedName=names.getItem(pos).substring(3);DocumentFile child=current[0].findFile(selectedName);if(child!=null){current[0]=child;refresh.run();return true;}}return false;});
+        refresh.run();dlg[0]=new AlertDialog.Builder(this).setTitle("Choose destination").setView(list).setNeutralButton("Up",null).setNegativeButton("Cancel",null).setPositiveButton("Use this folder",(d,w)->performTransfer(current[0])).create();dlg[0].setOnShowListener(x->dlg[0].getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->{DocumentFile parent=current[0].getParentFile();if(parent!=null){current[0]=parent;refresh.run();}}));dlg[0].show();}
     private void batchCopyMove(String op){List<DocumentFile> items=selectedFiles();if(items.isEmpty()){toast("Select files first (long press or Select).");return;}pendingOperation=op;chooseDestination();}
     private void performTransfer(DocumentFile dest){if(dest==null||!dest.canWrite()){toast("Destination isn't writable.");return;}List<DocumentFile> items=pendingFile==null?selectedFiles():Collections.singletonList(pendingFile);int ok=0;for(DocumentFile item:items){try{DocumentFile copy=copyRec(item,dest);if(copy!=null){ok++;if(pendingOperation.startsWith("move"))deleteRec(item);}}catch(Exception ex){toast("Transfer error: "+ex.getMessage());}}pendingFile=null;clearSelection();reload();toast(ok+" item(s) transferred.");}
     private DocumentFile copyRec(DocumentFile src,DocumentFile dest)throws Exception{if(src.isDirectory()){DocumentFile d=dest.findFile(src.getName());if(d==null)d=dest.createDirectory(src.getName());if(d==null)throw new IOException("create directory failed");DocumentFile[] children=src.listFiles();if(children!=null)for(DocumentFile child:children)copyRec(child,d);return d;}DocumentFile target=dest.findFile(src.getName());if(target!=null)target.delete();target=dest.createFile(src.getType()==null?"application/octet-stream":src.getType(),src.getName());if(target==null)throw new IOException("create file failed");try(InputStream in=getContentResolver().openInputStream(src.getUri());OutputStream out=getContentResolver().openOutputStream(target.getUri(),"w")){if(in==null||out==null)throw new IOException("stream unavailable");byte[] buf=new byte[65536];int n;while((n=in.read(buf))>0)out.write(buf,0,n);}return target;}
