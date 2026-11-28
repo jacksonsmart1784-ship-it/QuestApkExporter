@@ -1,4 +1,4 @@
-# Quest Files
+# CopKarr
 
 Android/Quest file utility with a red-and-black UI.
 
@@ -25,7 +25,7 @@ APK output:
 `app/build/outputs/apk/debug/app-debug.apk`
 
 ## Quest install
-Install the debug APK using a sideloading method available on the headset. Open Quest Files, select **File Manager**, then choose a folder. Use **Apps** to export APKs. The **Shizuku** screen displays connection and permission state.
+Install the debug APK using a sideloading method available on the headset. Open CopKarr, select **Shizuku Files**, then choose a folder. Use **Apps** to export APKs. The **Shizuku** screen displays connection and permission state.
 
 ## Limitations
 - Folder access is limited to locations Android exposes through the folder picker.
