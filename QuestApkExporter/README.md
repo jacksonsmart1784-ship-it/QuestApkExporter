@@ -1,28 +1,35 @@
-# Quest APK Exporter
+# Quest Files
 
-An Android app intended for Meta Quest headsets. It lists launchable installed apps and copies each selected app's APK files into a folder chosen through Android's Storage Access Framework.
+Android/Quest file utility with a red-and-black UI.
 
 ## Features
-- Search installed launchable apps by app label or package name.
-- Export the base APK and any split APKs reported by Android.
-- Choose an export destination using the system folder picker.
-- No root access required.
+- Browse a folder tree chosen with Android's Storage Access Framework.
+- Open folders and navigate up.
+- Create folders, rename items, delete items, copy files within the current folder, and view file details.
+- Search launchable installed apps.
+- Export the base APK and split APK files for apps Android makes readable.
+- Shizuku status screen: checks whether the service is running and requests app permission.
+
+## Shizuku notes
+Install and start Shizuku separately. The app can detect the service and request permission. File browsing currently uses Android's selected-folder document permissions (SAF); Shizuku is connected for status/permission handling but is not used to bypass Android storage restrictions or execute shell commands. A Shizuku permission grant alone does not unlock every folder.
 
 ## Build
-Requirements: JDK 17, Android SDK Platform 35, Android Build Tools 35.0.0, and Gradle 8.7.
+Requirements: JDK 17, Android SDK Platform 35, Build Tools 35.0.0, Gradle 8.7.
 
-From this directory run:
+From this directory:
+```
 gradle --no-daemon clean assembleDebug
+```
 
-Output:
-app/build/outputs/apk/debug/app-debug.apk
+APK output:
+`app/build/outputs/apk/debug/app-debug.apk`
 
-## Quest use
-Install the debug APK through a sideloading method already available on the headset. Launch Quest APK Exporter, select a game, choose an output folder, then tap Export APK.
+## Quest install
+Install the debug APK using a sideloading method available on the headset. Open Quest Files, select **File Manager**, then choose a folder. Use **Apps** to export APKs. The **Shizuku** screen displays connection and permission state.
 
 ## Limitations
-- Quest firmware may limit which installed packages are visible.
-- Only launchable apps are listed.
-- The exporter can copy package APK files that Android makes readable to this app. It does not extract OBB files, Unity data, or other game assets.
-- Keep all split APK files together; base.apk alone may not reinstall a split package.
-- Compatibility must be verified on the target Quest firmware.
+- Folder access is limited to locations Android exposes through the folder picker.
+- File copy is currently file-only (not recursive directory copy).
+- Export is limited to APK files Android makes readable. It does not export OBB files, game assets, or app private data.
+- Keep split APKs together for reinstall.
+- Quest firmware and document providers may restrict operations; verify on the target headset.
