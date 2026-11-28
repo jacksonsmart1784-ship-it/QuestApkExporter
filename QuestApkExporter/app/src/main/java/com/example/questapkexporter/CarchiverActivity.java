@@ -34,7 +34,7 @@ public class CarchiverActivity extends Activity {
     private EditText searchBox;
     private boolean selecting=false;
     private String pendingOperation="";
-    private int accent=0xFF54F5D1, bg=0xFF080D16, panel=0xFF111B2A, rowBg=0xFF0C1421, textMain=0xFFE6F5FF, textMuted=0xFF7894AA, glow=0xFF9D7BFF;
+    private int accent=0xFF8BC34A, bg=0xFF17191B, panel=0xFF242729, rowBg=0xFF1D2022, textMain=0xFFF1F3F4, textMuted=0xFF9EA5A8, glow=0xFFB2D879;
     private String themeName="ALIEN NEON";
 
     @Override public void onCreate(Bundle b){super.onCreate(b);
@@ -42,30 +42,30 @@ public class CarchiverActivity extends Activity {
         if(saved!=null){tree=DocumentFile.fromTreeUri(this,Uri.parse(saved));folder=tree;}
         loadTheme(); buildUi(); reload();
     }
-    private void loadTheme(){ String preset=getSharedPreferences(PREFS,MODE_PRIVATE).getString("theme","ALIEN NEON"); themeName=preset; switch(preset){ case "CYBERPUNK":accent=0xFFFF4FD8;bg=0xFF100713;panel=0xFF24102A;rowBg=0xFF170C1D;textMain=0xFFFFE8FA;textMuted=0xFFB58AAE;glow=0xFF40E0FF;break; case "PLASMA":accent=0xFFFF8A3D;bg=0xFF100B08;panel=0xFF26170D;rowBg=0xFF191008;textMain=0xFFFFF0E2;textMuted=0xFFB99B7C;glow=0xFFFFD166;break; case "ARCTIC":accent=0xFF63BFFF;bg=0xFF07111A;panel=0xFF102334;rowBg=0xFF0A1926;textMain=0xFFE7F7FF;textMuted=0xFF81A7BE;glow=0xFF9D7BFF;break; case "CUSTOM":accent=getSharedPreferences(PREFS,MODE_PRIVATE).getInt("custom_accent",0xFF54F5D1);bg=0xFF080D16;panel=0xFF111B2A;rowBg=0xFF0C1421;textMain=0xFFE6F5FF;textMuted=0xFF7894AA;glow=0xFF9D7BFF;break; default:accent=0xFF54F5D1;bg=0xFF080D16;panel=0xFF111B2A;rowBg=0xFF0C1421;textMain=0xFFE6F5FF;textMuted=0xFF7894AA;glow=0xFF9D7BFF;break; }}
+    private void loadTheme(){ String preset=getSharedPreferences(PREFS,MODE_PRIVATE).getString("theme","ALIEN NEON"); themeName=preset; switch(preset){ case "ZARCHIVER GREEN":accent=0xFF8BC34A;bg=0xFF17191B;panel=0xFF242729;rowBg=0xFF1D2022;textMain=0xFFF1F3F4;textMuted=0xFF9EA5A8;glow=0xFFB2D879;break; case "CYBERPUNK":accent=0xFFFF4FD8;bg=0xFF100713;panel=0xFF24102A;rowBg=0xFF170C1D;textMain=0xFFFFE8FA;textMuted=0xFFB58AAE;glow=0xFF40E0FF;break; case "PLASMA":accent=0xFFFF8A3D;bg=0xFF100B08;panel=0xFF26170D;rowBg=0xFF191008;textMain=0xFFFFF0E2;textMuted=0xFFB99B7C;glow=0xFFFFD166;break; case "ARCTIC":accent=0xFF63BFFF;bg=0xFF07111A;panel=0xFF102334;rowBg=0xFF0A1926;textMain=0xFFE7F7FF;textMuted=0xFF81A7BE;glow=0xFF9D7BFF;break; case "CUSTOM":accent=getSharedPreferences(PREFS,MODE_PRIVATE).getInt("custom_accent",0xFF8BC34A);bg=0xFF17191B;panel=0xFF242729;rowBg=0xFF1D2022;textMain=0xFFF1F3F4;textMuted=0xFF9EA5A8;glow=0xFFB2D879;break; default:accent=0xFF8BC34A;bg=0xFF17191B;panel=0xFF242729;rowBg=0xFF1D2022;textMain=0xFFF1F3F4;textMuted=0xFF9EA5A8;glow=0xFFB2D879;break; }}
     private void buildUi(){
-        LinearLayout page=new LinearLayout(this); page.setOrientation(1); page.setPadding(dp(12),dp(10),dp(12),dp(8)); page.setBackgroundColor(bg);
-        LinearLayout header=new LinearLayout(this); header.setGravity(Gravity.CENTER_VERTICAL); header.setPadding(dp(10),dp(8),dp(10),dp(8)); header.setBackgroundColor(panel);
-        TextView logo=label("CA",17,0xFFFFFFFF,true); logo.setGravity(Gravity.CENTER); logo.setBackgroundColor(accent); header.addView(logo,new LinearLayout.LayoutParams(dp(44),dp(44)));
+        LinearLayout page=new LinearLayout(this); page.setOrientation(1); page.setPadding(dp(6),dp(6),dp(6),dp(4)); page.setBackgroundColor(bg);
+        LinearLayout header=new LinearLayout(this); header.setGravity(Gravity.CENTER_VERTICAL); header.setPadding(dp(8),dp(5),dp(8),dp(5)); header.setBackgroundColor(panel);
+        TextView logo=label("C",20,0xFF17191B,true); logo.setGravity(Gravity.CENTER); logo.setBackgroundColor(accent); header.addView(logo,new LinearLayout.LayoutParams(dp(44),dp(44)));
         LinearLayout heading=new LinearLayout(this); heading.setOrientation(1); heading.setPadding(dp(12),0,0,0);
-        heading.addView(label("CARCHIVER // "+themeName,16,textMain,true)); heading.addView(label("ALIEN FILE SYSTEM  •  LOCAL STORAGE",10,textMuted,false));
+        heading.addView(label("Carchiver",20,textMain,true)); heading.addView(label("File manager",12,textMuted,false));
         header.addView(heading,new LinearLayout.LayoutParams(0,dp(48),1)); Button overflow=btn("⋮"); overflow.setOnClickListener(v->moreMenu()); header.addView(overflow,new LinearLayout.LayoutParams(dp(46),dp(42)));
-        page.addView(header,new LinearLayout.LayoutParams(-1,dp(62)));
+        page.addView(header,new LinearLayout.LayoutParams(-1,dp(54)));
         LinearLayout pathBar=new LinearLayout(this); pathBar.setGravity(Gravity.CENTER_VERTICAL); pathBar.setPadding(dp(8),dp(4),dp(8),dp(4)); pathBar.setBackgroundColor(panel); pathBar.setBackgroundTintList(null);
-        upButton=addButton(pathBar,"‹",()->goUp()); location=label("Choose storage",13,textMain,true);location.setSingleLine(true);pathBar.addView(location,new LinearLayout.LayoutParams(0,dp(40),1));addButton(pathBar,"↻",()->reload());page.addView(pathBar);
+        upButton=addButton(pathBar,"‹",()->goUp()); location=label("Internal storage",14,textMain,true);location.setSingleLine(true);pathBar.addView(location,new LinearLayout.LayoutParams(0,dp(40),1));addButton(pathBar,"↻",()->reload());page.addView(pathBar);
         LinearLayout shortcuts=new LinearLayout(this); shortcuts.setPadding(0,dp(3),0,dp(3));
-        addButton(shortcuts,"Storage",()->chooseStorage());addButton(shortcuts,"★",()->favoritesDialog());addButton(shortcuts,"Recent",()->recentDialog());addButton(shortcuts,"＋ Folder",()->createFolder());page.addView(shortcuts);
-        searchBox=new EditText(this); searchBox.setSingleLine(true);searchBox.setHint("Search in this folder");searchBox.setHintTextColor(textMuted);searchBox.setTextColor(textMain);searchBox.setPadding(dp(12),0,dp(12),0);searchBox.setBackgroundColor(panel);page.addView(searchBox,new LinearLayout.LayoutParams(-1,dp(44)));
+        addButton(shortcuts,"Storage",()->chooseStorage());addButton(shortcuts,"Favorites",()->favoritesDialog());addButton(shortcuts,"Recent",()->recentDialog());addButton(shortcuts,"New folder",()->createFolder());page.addView(shortcuts);
+        searchBox=new EditText(this); searchBox.setSingleLine(true);searchBox.setHint("Search files");searchBox.setHintTextColor(textMuted);searchBox.setTextColor(textMain);searchBox.setPadding(dp(12),0,dp(12),0);searchBox.setBackgroundColor(panel);page.addView(searchBox,new LinearLayout.LayoutParams(-1,dp(44)));
         LinearLayout actions=new LinearLayout(this);actions.setPadding(0,dp(3),0,dp(2));selectButton=addButton(actions,"Select",()->toggleSelect());addButton(actions,"Copy",()->batchCopyMove("copy"));addButton(actions,"Move",()->batchCopyMove("move"));addButton(actions,"Delete",()->batchDelete());page.addView(actions);
-        LinearLayout tools=new LinearLayout(this);tools.setPadding(0,0,0,dp(3));addButton(tools,"ZIP",()->createZip());addButton(tools,"Extract",()->extractSelectedZip());addButton(tools,"Sort",()->sortDialog());addButton(tools,"Info",()->storageInfo());page.addView(tools);
+        LinearLayout tools=new LinearLayout(this);tools.setPadding(0,0,0,dp(3));addButton(tools,"Compress",()->createZip());addButton(tools,"Extract",()->extractSelectedZip());addButton(tools,"Sort",()->sortDialog());addButton(tools,"Storage",()->storageInfo());page.addView(tools);
         ListView rows=new ListView(this);rows.setChoiceMode(ListView.CHOICE_MODE_MULTIPLE);rows.setDivider(new android.graphics.drawable.ColorDrawable(panel));rows.setDividerHeight(dp(1));rows.setBackgroundColor(rowBg);
         adapter=new ArrayAdapter<DocumentFile>(this,android.R.layout.simple_list_item_1,filtered){
             @Override public View getView(int pos,View old,ViewGroup parent){DocumentFile item=getItem(pos);String name=item.getName()==null?"(unnamed)":item.getName();boolean mark=selected.contains(item.getUri().toString());
-                LinearLayout row=new LinearLayout(CarchiverActivity.this);row.setOrientation(0);row.setGravity(Gravity.CENTER_VERTICAL);row.setPadding(dp(10),dp(4),dp(8),dp(4));row.setBackgroundColor(mark?panel:rowBg);
-                TextView icon=label(fileGlyph(item),22,item.isDirectory()?glow:fileColor(item),true);icon.setGravity(Gravity.CENTER);row.addView(icon,new LinearLayout.LayoutParams(dp(40),dp(46)));
-                LinearLayout detail=new LinearLayout(CarchiverActivity.this);detail.setOrientation(1);detail.setGravity(Gravity.CENTER_VERTICAL);detail.addView(label((mark?"▸  ":"")+name+(item.isDirectory()?"/":""),14,textMain,false));
-                String sub=item.isDirectory()?"Folder":ext(name).toUpperCase(Locale.ROOT)+" · "+readable(item.length());detail.addView(label(sub,11,textMuted,false));row.addView(detail,new LinearLayout.LayoutParams(0,dp(48),1));
-                TextView more=label("⌁",22,accent,false);more.setGravity(Gravity.CENTER);row.addView(more,new LinearLayout.LayoutParams(dp(26),dp(48)));return row;
+                LinearLayout row=new LinearLayout(CarchiverActivity.this);row.setOrientation(0);row.setGravity(Gravity.CENTER_VERTICAL);row.setPadding(dp(6),dp(2),dp(6),dp(2));row.setBackgroundColor(mark?panel:rowBg);
+                TextView icon=label(fileGlyph(item),22,item.isDirectory()?glow:fileColor(item),true);icon.setGravity(Gravity.CENTER);row.addView(icon,new LinearLayout.LayoutParams(dp(38),dp(52)));
+                LinearLayout detail=new LinearLayout(CarchiverActivity.this);detail.setOrientation(1);detail.setGravity(Gravity.CENTER_VERTICAL);detail.addView(label((mark?"✓  ":"")+name,15,textMain,false));
+                String sub=item.isDirectory()?"Folder":ext(name).toUpperCase(Locale.ROOT)+" · "+readable(item.length());detail.addView(label(sub,12,textMuted,false));row.addView(detail,new LinearLayout.LayoutParams(0,dp(52),1));
+                TextView more=label("⋮",20,textMuted,false);more.setGravity(Gravity.CENTER);row.addView(more,new LinearLayout.LayoutParams(dp(26),dp(48)));return row;
             }};
         rows.setAdapter(adapter);rows.setOnItemClickListener((p,v,pos,id)->{DocumentFile f=filtered.get(pos);if(selecting)toggleItem(f);else if(f.isDirectory()){folder=f;reload();}else fileActions(f);});
         rows.setOnItemLongClickListener((p,v,pos,id)->{if(!selecting){selecting=true;selectButton.setText("Done");}toggleItem(filtered.get(pos));return true;});page.addView(rows,new LinearLayout.LayoutParams(-1,0,1));
