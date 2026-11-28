@@ -200,7 +200,7 @@ public class DashboardActivity extends Activity {
         }
         if (aiStatus != null) {
             boolean configured = !getSharedPreferences("carchiver_ai", MODE_PRIVATE).getString("key", "").isEmpty();
-            aiStatus.setText(configured ? "API configured on this device  ·  OpenAI-compatible? No — Gemini API" : "Setup required: add your Gemini API key in AI chat.");
+            aiStatus.setText(configured ? "Gemini API key saved on this device." : "Add a Gemini API key in AI chat to start using the assistant.");
         }
     }
 

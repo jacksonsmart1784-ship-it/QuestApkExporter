@@ -333,7 +333,7 @@ public class ShizukuFileActivity extends Activity {
     private GradientDrawable shape(int color, int radius, int strokeColor) {
         GradientDrawable d = new GradientDrawable();
         d.setColor(color);
-        d.setCornerRadius(dp(radius));
+        d.setCornerRadius(radius);
         if (strokeColor != 0) d.setStroke(dp(1), strokeColor);
         return d;
     }
