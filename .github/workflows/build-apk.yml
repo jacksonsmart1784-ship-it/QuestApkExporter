@@ -38,21 +38,21 @@ jobs:
 
       - name: Prepare persistent release signing key
         env:
-          COPKARR_KEYSTORE_BASE64: ${{ secrets.COPKARR_KEYSTORE_BASE64 }}
+          CARCHIVER_KEYSTORE_BASE64: ${{ secrets.CARCHIVER_KEYSTORE_BASE64 }}
         run: |
-          if [ -z "$COPKARR_KEYSTORE_BASE64" ]; then
-            echo "::error::Missing GitHub Actions secret COPKARR_KEYSTORE_BASE64. Configure the four CopKarr signing secrets before building."
+          if [ -z "$CARCHIVER_KEYSTORE_BASE64" ]; then
+            echo "::error::Missing GitHub Actions secret CARCHIVER_KEYSTORE_BASE64. Configure the four CopKarr signing secrets before building."
             exit 1
           fi
           mkdir -p QuestApkExporter/app
           # Normalize pasted secret whitespace and fail cleanly on malformed Base64.
-          printf '%s' "$COPKARR_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > QuestApkExporter/app/copkarr-release.jks
-          chmod 600 QuestApkExporter/app/copkarr-release.jks
-          if [ ! -s QuestApkExporter/app/copkarr-release.jks ]; then
-            echo "::error::Decoded keystore is empty. Re-save COPKARR_KEYSTORE_BASE64 using the corrected Base64 file."
+          printf '%s' "$CARCHIVER_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > QuestApkExporter/app/carchiver-release.jks
+          chmod 600 QuestApkExporter/app/carchiver-release.jks
+          if [ ! -s QuestApkExporter/app/carchiver-release.jks ]; then
+            echo "::error::Decoded keystore is empty. Re-save CARCHIVER_KEYSTORE_BASE64 using the corrected Base64 file."
             exit 1
           fi
-          if ! file QuestApkExporter/app/copkarr-release.jks | grep -q 'Java KeyStore\|data'; then
+          if ! file QuestApkExporter/app/carchiver-release.jks | grep -q 'Java KeyStore\|data'; then
             echo "::warning::Decoded signing file format could not be identified; continuing to Gradle validation."
           fi
 
@@ -60,14 +60,14 @@ jobs:
         working-directory: QuestApkExporter
         env:
           BUILD_NUMBER: ${{ github.run_number }}
-          COPKARR_KEYSTORE_FILE: copkarr-release.jks
-          COPKARR_KEYSTORE_PASSWORD: ${{ secrets.COPKARR_KEYSTORE_PASSWORD }}
-          COPKARR_KEY_ALIAS: ${{ secrets.COPKARR_KEY_ALIAS }}
-          COPKARR_KEY_PASSWORD: ${{ secrets.COPKARR_KEY_PASSWORD }}
+          CARCHIVER_KEYSTORE_FILE: carchiver-release.jks
+          CARCHIVER_KEYSTORE_PASSWORD: ${{ secrets.CARCHIVER_KEYSTORE_PASSWORD }}
+          CARCHIVER_KEY_ALIAS: ${{ secrets.CARCHIVER_KEY_ALIAS }}
+          CARCHIVER_KEY_PASSWORD: ${{ secrets.CARCHIVER_KEY_PASSWORD }}
         run: |
           # Trim accidental whitespace from the alias secret before Gradle uses it.
-          COPKARR_KEY_ALIAS="$(printf '%s' "$COPKARR_KEY_ALIAS" | tr -d '[:space:]')"
-          export COPKARR_KEY_ALIAS
+          CARCHIVER_KEY_ALIAS="$(printf '%s' "$CARCHIVER_KEY_ALIAS" | tr -d '[:space:]')"
+          export CARCHIVER_KEY_ALIAS
           gradle --no-daemon --stacktrace clean assembleRelease
 
       - name: Publish installable APK artifact
