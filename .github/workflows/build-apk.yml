@@ -1,4 +1,4 @@
-name: Build Quest APK Exporter
+name: Build Carchiver APK
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -38,13 +38,22 @@ jobs:
 
       - name: Build debug APK
         working-directory: QuestApkExporter
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
         run: gradle --no-daemon --stacktrace clean assembleDebug
 
-      - name: Publish installable APK
+      - name: Publish installable APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: QuestApkExporter-debug-apk
+          name: Carchiver-debug-apk
           path: QuestApkExporter/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
-\n      - name: Publish GitHub release for updater\n        env:\n          GH_TOKEN: ${{ github.token }}\n          BUILD_NUMBER: ${{ github.run_number }}\n        run: |\n          TAG="v1.2.${BUILD_NUMBER}"\n          gh release create "$TAG" QuestApkExporter/app/build/outputs/apk/debug/app-debug.apk --title "Carchiver $TAG" --notes "Automated Carchiver APK build." --latest\n
+
+      - name: Publish GitHub release for updater
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          TAG="v1.2.${BUILD_NUMBER}"
+          gh release create "$TAG" QuestApkExporter/app/build/outputs/apk/debug/app-debug.apk --title "Carchiver $TAG" --notes "Automated Carchiver APK build." --latest
