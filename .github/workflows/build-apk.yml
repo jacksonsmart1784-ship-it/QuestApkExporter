@@ -60,7 +60,7 @@ jobs:
         working-directory: QuestApkExporter
         env:
           BUILD_NUMBER: ${{ github.run_number }}
-          CARCHIVER_KEYSTORE_FILE: app/carchiver-release.jks
+          CARCHIVER_KEYSTORE_FILE: carchiver-release.jks
           CARCHIVER_KEYSTORE_PASSWORD: ${{ secrets.CARCHIVER_KEYSTORE_PASSWORD }}
           CARCHIVER_KEY_ALIAS: ${{ secrets.CARCHIVER_KEY_ALIAS }}
           CARCHIVER_KEY_PASSWORD: ${{ secrets.CARCHIVER_KEY_PASSWORD }}
